@@ -256,3 +256,13 @@ app_license = "gpl-3.0"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+permission_query_conditions = {
+    "Treasury": "red_app.red_app.doctype.treasury.treasury.get_permission_query_conditions"
+}
+
+fixtures = [
+    {
+        "doctype": "Client Script",
+        "filters": [["dt", "=", "Treasury"]],
+    }
+]

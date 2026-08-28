@@ -1,0 +1,13 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Treasury",
+  "enabled": 1,
+  "modified": "2026-08-24 14:53:47.330657",
+  "module": "Red App",
+  "name": "زرار Statement of Account",
+  "script": "frappe.ui.form.on('Treasury', {\r\n    refresh(frm) {\r\n        if (frm.doc.account && !frm.doc.is_group) {\r\n            frm.add_custom_button('Statement of Account', () => {\r\n                frappe.set_route('query-report', 'General Ledger', {\r\n                    account: frm.doc.account,\r\n                    company: frm.doc.company,\r\n                    from_date: frappe.datetime.add_months(frappe.datetime.nowdate(), -1),\r\n                    to_date: frappe.datetime.nowdate()\r\n                });\r\n            });\r\n        }\r\n    }\r\n});",
+  "view": "Form"
+ }
+]

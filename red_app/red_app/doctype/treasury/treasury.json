@@ -1,0 +1,271 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "field:treasury_name",
+ "creation": "2026-08-24 14:22:50.293081",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_ahvm",
+  "lft",
+  "rgt",
+  "is_group",
+  "old_parent",
+  "parent_treasury",
+  "section_break_hbtg",
+  "treasury_name",
+  "is_active",
+  "column_break_oajw",
+  "treasury_type",
+  "visibility",
+  "section_break_zluf",
+  "linked_employees",
+  "section_break_ewmn",
+  "account",
+  "company",
+  "column_break_nzxl",
+  "mode_of_payment",
+  "currency",
+  "section_break_erbh",
+  "linked_departments",
+  "section_break_qnrd",
+  "allowed_users"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_ahvm",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "lft",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Left",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "rgt",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Right",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_group",
+   "fieldtype": "Check",
+   "label": "Is Group"
+  },
+  {
+   "fieldname": "old_parent",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Old Parent",
+   "options": "Treasury"
+  },
+  {
+   "fieldname": "parent_treasury",
+   "fieldtype": "Link",
+   "ignore_user_permissions": 1,
+   "label": "Parent Treasury",
+   "options": "Treasury"
+  },
+  {
+   "fieldname": "section_break_hbtg",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "treasury_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Treasury Name",
+   "reqd": 1,
+   "sticky": 1,
+   "unique": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "column_break_oajw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "treasury_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Treasury Type",
+   "options": "Main\nBranch\nSales Rep\nGeneral"
+  },
+  {
+   "fieldname": "visibility",
+   "fieldtype": "Select",
+   "label": "Visibility",
+   "options": "Specific Users\nDepartment-Based"
+  },
+  {
+   "fieldname": "section_break_zluf",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "linked_employees",
+   "fieldtype": "Table",
+   "label": "Linked Employees",
+   "options": "Treasury Employee"
+  },
+  {
+   "fieldname": "section_break_ewmn",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Linked Account",
+   "options": "Account",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "column_break_nzxl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Deprecated - no longer auto-created. Payment Entries should reference the linked Account directly.",
+   "fieldname": "mode_of_payment",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Mode of Payment",
+   "options": "Mode of Payment",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "section_break_erbh",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "linked_departments",
+   "fieldtype": "Table",
+   "label": "Linked Departments",
+   "options": "Treasury Department Link"
+  },
+  {
+   "fieldname": "section_break_qnrd",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "allowed_users",
+   "fieldtype": "Table",
+   "label": "Allowed Users",
+   "options": "Treasury Allowed User"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_tree": 1,
+ "links": [],
+ "modified": "2026-08-24 14:47:42.792322",
+ "modified_by": "Administrator",
+ "module": "Red App",
+ "name": "Treasury",
+ "naming_rule": "By fieldname",
+ "nsm_parent_field": "parent_treasury",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Master Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "treasury_name",
+ "track_changes": 1,
+ "track_seen": 1,
+ "track_views": 1,
+ "translated_doctype": 1
+}
