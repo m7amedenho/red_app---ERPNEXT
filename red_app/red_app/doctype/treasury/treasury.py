@@ -163,6 +163,29 @@ class Treasury(NestedSet):
         self.save()
 
 
+@frappe.whitelist()
+def get_treasury_balances(names=None):
+	"""Live GL balance for one or more treasuries, keyed by name — used by
+	the mobile app's home screen so a rep can see how much they currently
+	have in each of their own cash boxes/bank accounts/e-wallets without
+	needing separate List/Report access to GL Entry. Silently skips any
+	name the calling user doesn't actually have read access to, same
+	fail-closed spirit as `get_permission_query_conditions` above.
+	"""
+	if isinstance(names, str):
+		names = frappe.parse_json(names)
+	if not names:
+		return {}
+
+	result = {}
+	for name in names:
+		doc = frappe.get_cached_doc("Treasury", name)
+		if not doc.has_permission("read"):
+			continue
+		result[name] = doc.get_account_balance()
+	return result
+
+
 def get_permission_query_conditions(user=None):
     if not user:
         user = frappe.session.user
