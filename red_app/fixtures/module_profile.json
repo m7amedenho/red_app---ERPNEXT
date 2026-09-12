@@ -1,0 +1,341 @@
+[
+ {
+  "block_modules": [
+   {
+    "module": "Accounts"
+   },
+   {
+    "module": "Assets"
+   },
+   {
+    "module": "Automation"
+   },
+   {
+    "module": "Bulk Transaction"
+   },
+   {
+    "module": "Buying"
+   },
+   {
+    "module": "Communication"
+   },
+   {
+    "module": "Contacts"
+   },
+   {
+    "module": "Custom"
+   },
+   {
+    "module": "EDI"
+   },
+   {
+    "module": "Email"
+   },
+   {
+    "module": "ERPNext ETA"
+   },
+   {
+    "module": "ERPNext Integrations"
+   },
+   {
+    "module": "Geo"
+   },
+   {
+    "module": "HR"
+   },
+   {
+    "module": "Integrations"
+   },
+   {
+    "module": "Maintenance"
+   },
+   {
+    "module": "Manufacturing"
+   },
+   {
+    "module": "Mobile Control"
+   },
+   {
+    "module": "Payroll"
+   },
+   {
+    "module": "Portal"
+   },
+   {
+    "module": "Printing"
+   },
+   {
+    "module": "Projects"
+   },
+   {
+    "module": "Quality Management"
+   },
+   {
+    "module": "Redtch Theme"
+   },
+   {
+    "module": "Regional"
+   },
+   {
+    "module": "Setup"
+   },
+   {
+    "module": "Stock"
+   },
+   {
+    "module": "Subcontracting"
+   },
+   {
+    "module": "Support"
+   },
+   {
+    "module": "Telephony"
+   },
+   {
+    "module": "Utilities"
+   },
+   {
+    "module": "Website"
+   },
+   {
+    "module": "Workflow"
+   },
+   {
+    "module": "ZKTeco Checkin Sync"
+   }
+  ],
+  "docstatus": 0,
+  "doctype": "Module Profile",
+  "modified": "2026-08-12 15:12:17.260795",
+  "module_profile_name": "مندوب مبيعات",
+  "name": "مندوب مبيعات"
+ },
+ {
+  "block_modules": [
+   {
+    "module": "cheque"
+   },
+   {
+    "module": "Legal Management"
+   },
+   {
+    "module": "Law Firm"
+   },
+   {
+    "module": "Red License"
+   },
+   {
+    "module": "commit"
+   },
+   {
+    "module": "Red App"
+   },
+   {
+    "module": "ZKTeco Checkin Sync"
+   },
+   {
+    "module": "Mobile Control"
+   },
+   {
+    "module": "Redtch Theme"
+   },
+   {
+    "module": "Loan Origination"
+   },
+   {
+    "module": "Loan Management"
+   },
+   {
+    "module": "Payroll"
+   },
+   {
+    "module": "HR"
+   },
+   {
+    "module": "EDI"
+   },
+   {
+    "module": "Subcontracting"
+   },
+   {
+    "module": "Bulk Transaction"
+   },
+   {
+    "module": "Telephony"
+   },
+   {
+    "module": "Communication"
+   },
+   {
+    "module": "Quality Management"
+   },
+   {
+    "module": "ERPNext Integrations"
+   },
+   {
+    "module": "Regional"
+   },
+   {
+    "module": "Maintenance"
+   },
+   {
+    "module": "Portal"
+   },
+   {
+    "module": "Assets"
+   },
+   {
+    "module": "Utilities"
+   },
+   {
+    "module": "Support"
+   },
+   {
+    "module": "Manufacturing"
+   },
+   {
+    "module": "Setup"
+   },
+   {
+    "module": "Projects"
+   },
+   {
+    "module": "CRM"
+   },
+   {
+    "module": "Automation"
+   },
+   {
+    "module": "Contacts"
+   },
+   {
+    "module": "Printing"
+   },
+   {
+    "module": "Integrations"
+   },
+   {
+    "module": "Geo"
+   },
+   {
+    "module": "Custom"
+   },
+   {
+    "module": "Email"
+   },
+   {
+    "module": "Workflow"
+   },
+   {
+    "module": "Website"
+   }
+  ],
+  "docstatus": 0,
+  "doctype": "Module Profile",
+  "modified": "2026-09-11 21:57:33.775120",
+  "module_profile_name": "محاسب مخزن",
+  "name": "محاسب مخزن"
+ },
+ {
+  "block_modules": [
+   {
+    "module": "Assets"
+   },
+   {
+    "module": "Automation"
+   },
+   {
+    "module": "Bulk Transaction"
+   },
+   {
+    "module": "Communication"
+   },
+   {
+    "module": "Contacts"
+   },
+   {
+    "module": "Custom"
+   },
+   {
+    "module": "EDI"
+   },
+   {
+    "module": "Email"
+   },
+   {
+    "module": "ERPNext ETA"
+   },
+   {
+    "module": "ERPNext Integrations"
+   },
+   {
+    "module": "Geo"
+   },
+   {
+    "module": "HR"
+   },
+   {
+    "module": "Integrations"
+   },
+   {
+    "module": "Maintenance"
+   },
+   {
+    "module": "Manufacturing"
+   },
+   {
+    "module": "Mobile Control"
+   },
+   {
+    "module": "Payroll"
+   },
+   {
+    "module": "Portal"
+   },
+   {
+    "module": "Printing"
+   },
+   {
+    "module": "Projects"
+   },
+   {
+    "module": "Quality Management"
+   },
+   {
+    "module": "Redtch Theme"
+   },
+   {
+    "module": "Regional"
+   },
+   {
+    "module": "Setup"
+   },
+   {
+    "module": "Subcontracting"
+   },
+   {
+    "module": "Support"
+   },
+   {
+    "module": "Telephony"
+   },
+   {
+    "module": "Utilities"
+   },
+   {
+    "module": "Website"
+   },
+   {
+    "module": "Workflow"
+   },
+   {
+    "module": "ZKTeco Checkin Sync"
+   }
+  ],
+  "docstatus": 0,
+  "doctype": "Module Profile",
+  "modified": "2026-09-11 22:47:27.305740",
+  "module_profile_name": "مدير منطقة",
+  "name": "مدير منطقة"
+ }
+]

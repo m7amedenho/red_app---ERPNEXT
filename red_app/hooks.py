@@ -261,8 +261,77 @@ permission_query_conditions = {
 }
 
 fixtures = [
+    # Safety net against an ERPNext reinstall/wipe: everything here is a
+    # real business customization living only in the database, not in any
+    # app's own source code, so nothing outside this list would survive
+    # `bench uninstall-app erpnext` + reinstall. `bench migrate` re-syncs
+    # all of these from this app's fixtures folder automatically. No
+    # `filters` on most of these deliberately — better to capture
+    # everything (including a few rows that may technically belong to
+    # another installed app's own install) than risk silently missing one
+    # of ours.
+    {"doctype": "Client Script"},
+    {"doctype": "Server Script"},
+    {"doctype": "Custom Field"},
+    {"doctype": "Property Setter"},
+    {"doctype": "Custom DocPerm"},
+    {"doctype": "Workflow"},
     {
-        "doctype": "Client Script",
-        "filters": [["dt", "=", "Treasury"]],
-    }
+        "doctype": "Print Format",
+        "filters": [["standard", "=", "No"]],
+    },
+    {
+        "doctype": "Letter Head",
+        "filters": [["name", "in", ["الترويسة الرئيسية", "Company Letterhead - Grey", "Company Letterhead"]]],
+    },
+    {
+        "doctype": "Report",
+        "filters": [["is_standard", "=", "No"]],
+    },
+    {
+        "doctype": "Workspace Sidebar",
+        "filters": [["name", "in", ["Stock", "Financial Reports", "Selling", "Buying", "Expenses", "المندوبين"]]],
+    },
+    {
+        # Workspace.roles (Has Role child table) controls WHICH USERS SEE
+        # this workspace at all in the sidebar — no filter, all 29 tracked,
+        # since this is now the main access-control layer keeping each role
+        # scoped to only the workspaces it actually needs.
+        "doctype": "Workspace",
+    },
+    {
+        # Controls the legacy Desktop Icons module grid — separate
+        # mechanism from Workspace.roles above (that's the sidebar, this
+        # is the home-screen icon grid). Both must persist for a user's
+        # visibility to actually be scoped correctly.
+        "doctype": "Module Profile",
+    },
+    {
+        # Custom deduction component for long-term employee advances
+        # (paired with a recurring Additional Salary per employee — that
+        # part is business data, not a fixture, created per real advance).
+        "doctype": "Salary Component",
+        "filters": [["name", "=", "سلفة طويلة الأجل"]],
+    },
+    {
+        "doctype": "Role",
+        "filters": [
+            [
+                "name",
+                "in",
+                [
+                    "WF - Sales Rep",
+                    "WF - Region Manager",
+                    "WF - General Manager",
+                    "WF - Accounts Manager",
+                    "Field Sales Rep",
+                    "Region Manager",
+                    "Pesticides Accounts User",
+                    "Seeds Warehouse User",
+                    "Nursery Warehouse User",
+                    "Tower Office User",
+                ],
+            ]
+        ],
+    },
 ]

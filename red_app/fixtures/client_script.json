@@ -2,12 +2,56 @@
  {
   "docstatus": 0,
   "doctype": "Client Script",
+  "dt": "Sales Order",
+  "enabled": 1,
+  "modified": "2026-09-01 11:40:01.824883",
+  "module": "Red App",
+  "name": "عرض الموقع sales order",
+  "script": "frappe.ui.form.on('Sales Order', {\n    // 1. الحدث ده بيشتغل أول ما تفتح الفاتورة (عشان يعالج الفواتير القديمة والمسودات)\n    refresh: function(frm) {\n        // بنشغل الكود لو فيه رابط موجود، بس الخريطة لسه فاضية\n        if (frm.doc.custom_location_url && !frm.doc.custom_location_map) {\n            extract_and_set_location(frm);\n        }\n    },\n    \n    // 2. الحدث ده بيشتغل لما تعدل أو تنسخ رابط جديد في الحقل\n    custom_location_url: function(frm) {\n        extract_and_set_location(frm);\n    }\n});\n\nfunction extract_and_set_location(frm) {\n    if (frm.doc.custom_location_url) {\n        let url = frm.doc.custom_location_url;\n        let regex = /q=(-?\\d+\\.\\d+),(-?\\d+\\.\\d+)/;\n        let match = url.match(regex);\n\n        if (match && match.length === 3) {\n            let lat = parseFloat(match[1]); // خط العرض\n            let lon = parseFloat(match[2]); // خط الطول\n\n            let geojson = {\n                \"type\": \"FeatureCollection\",\n                \"features\": [\n                    {\n                        \"type\": \"Feature\",\n                        \"properties\": {},\n                        \"geometry\": {\n                            \"type\": \"Point\",\n                            \"coordinates\": [lon, lat] \n                        }\n                    }\n                ]\n            };\n\n            // وضع القيمة في حقل الخريطة\n            frm.set_value('custom_location_map', JSON.stringify(geojson));\n            \n            // إضافة هامة جداً: إجبار حقل الخريطة على التحديث عشان تظهر فوراً\n            frm.refresh_field('custom_location_map');\n            \n        } else {\n            console.log('صيغة الرابط لا تحتوي على إحداثيات واضحة.');\n        }\n    }\n}\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
   "dt": "Treasury",
   "enabled": 1,
   "modified": "2026-08-24 14:53:47.330657",
   "module": "Red App",
   "name": "زرار Statement of Account",
   "script": "frappe.ui.form.on('Treasury', {\r\n    refresh(frm) {\r\n        if (frm.doc.account && !frm.doc.is_group) {\r\n            frm.add_custom_button('Statement of Account', () => {\r\n                frappe.set_route('query-report', 'General Ledger', {\r\n                    account: frm.doc.account,\r\n                    company: frm.doc.company,\r\n                    from_date: frappe.datetime.add_months(frappe.datetime.nowdate(), -1),\r\n                    to_date: frappe.datetime.nowdate()\r\n                });\r\n            });\r\n        }\r\n    }\r\n});",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Sales Invoice",
+  "enabled": 1,
+  "modified": "2026-09-03 14:36:12.649034",
+  "module": null,
+  "name": "عرض الموقع sales invoice",
+  "script": "frappe.ui.form.on('Sales Invoice', {\n    // 1. الحدث ده بيشتغل أول ما تفتح الفاتورة (عشان يعالج الفواتير القديمة والمسودات)\n    refresh: function(frm) {\n        // بنشغل الكود لو فيه رابط موجود، بس الخريطة لسه فاضية\n        if (frm.doc.custom_location_url && !frm.doc.custom_location_map) {\n            extract_and_set_location(frm);\n        }\n    },\n\n    // 2. الحدث ده بيشتغل لما تعدل أو تنسخ رابط جديد في الحقل\n    custom_location_url: function(frm) {\n        extract_and_set_location(frm);\n    }\n});\n\nfunction extract_and_set_location(frm) {\n    if (frm.doc.custom_location_url) {\n        let url = frm.doc.custom_location_url;\n        let regex = /q=(-?\\d+\\.\\d+),(-?\\d+\\.\\d+)/;\n        let match = url.match(regex);\n\n        if (match && match.length === 3) {\n            let lat = parseFloat(match[1]); // خط العرض\n            let lon = parseFloat(match[2]); // خط الطول\n\n            let geojson = {\n                \"type\": \"FeatureCollection\",\n                \"features\": [\n                    {\n                        \"type\": \"Feature\",\n                        \"properties\": {},\n                        \"geometry\": {\n                            \"type\": \"Point\",\n                            \"coordinates\": [lon, lat]\n                        }\n                    }\n                ]\n            };\n\n            // وضع القيمة في حقل الخريطة\n            frm.set_value('custom_location_map', JSON.stringify(geojson));\n\n            // إضافة هامة جداً: إجبار حقل الخريطة على التحديث عشان تظهر فوراً\n            frm.refresh_field('custom_location_map');\n\n        } else {\n            console.log('صيغة الرابط لا تحتوي على إحداثيات واضحة.');\n        }\n    }\n}\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Customer Visit",
+  "enabled": 1,
+  "modified": "2026-09-05 10:34:48.844687",
+  "module": null,
+  "name": "كالندر زيارات العملاء",
+  "script": "frappe.views.calendar[\"Customer Visit\"] = {\n\tfield_map: {\n\t\tstart: \"visit_datetime\",\n\t\tend: \"visit_datetime\",\n\t\tid: \"name\",\n\t\ttitle: \"customer\",\n\t\tallDay: \"0\",\n\t},\n\tgantt: false,\n};",
+  "view": "List"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Workspace Sidebar",
+  "enabled": 1,
+  "modified": "2026-09-08 15:17:55.078132",
+  "module": "Red App",
+  "name": "إخفاء التبديل الى Frappe CRM",
+  "script": "frappe.ui.form.on('Workspace Sidebar', {\n\trefresh(frm) {\n\t\t// your code here\n\t\t$('.promotional-banners').hide();\n\t}\n})",
   "view": "Form"
  }
 ]
