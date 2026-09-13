@@ -640,5 +640,71 @@
   ],
   "snapshot_report": 0,
   "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disable_prepared_report_automation": 0,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "doctype_to_sync": [],
+  "filters": [
+   {
+    "default": "2026-06-13",
+    "fieldname": "from_date",
+    "fieldtype": "Date",
+    "label": "من تاريخ",
+    "mandatory": 0,
+    "options": null,
+    "wildcard_filter": 0
+   },
+   {
+    "default": "2026-09-13",
+    "fieldname": "to_date",
+    "fieldtype": "Date",
+    "label": "إلى تاريخ",
+    "mandatory": 0,
+    "options": null,
+    "wildcard_filter": 0
+   },
+   {
+    "default": null,
+    "fieldname": "sales_person",
+    "fieldtype": "Link",
+    "label": "المندوب",
+    "mandatory": 0,
+    "options": "Sales Person",
+    "wildcard_filter": 0
+   }
+  ],
+  "is_standard": "No",
+  "javascript": null,
+  "json": null,
+  "letter_head": "الترويسة الرئيسية",
+  "modified": "2026-09-13 16:30:22.547046",
+  "module": "Red App",
+  "name": "تقرير عمولة المناديب على المبيعات النقدية",
+  "prepared_report": 0,
+  "query": "\nSELECT\n    si.name as \"رقم الفاتورة:Link/Sales Invoice:150\",\n    si.posting_date as \"تاريخ الفاتورة:Date:100\",\n    si.customer as \"العميل:Link/Customer:160\",\n    st.sales_person as \"المندوب:Link/Sales Person:150\",\n    sii.item_code as \"كود الصنف:Link/Item:120\",\n    sii.item_name as \"اسم الصنف:Data:180\",\n    sii.qty as \"الكمية:Float:80\",\n    sii.amount as \"قيمة السطر:Currency:110\",\n    IFNULL(it.custom_commission_amount, 0) as \"عمولة الوحدة:Currency:100\",\n    ROUND(sii.qty * IFNULL(it.custom_commission_amount, 0) * IFNULL(st.allocated_percentage, 100) / 100, 2) as \"إجمالي عمولة المندوب:Currency:130\"\nFROM `tabSales Invoice` si\nJOIN `tabSales Invoice Item` sii ON sii.parent = si.name\nJOIN `tabItem` it ON it.name = sii.item_code\nJOIN `tabSales Team` st ON st.parent = si.name AND st.parenttype = 'Sales Invoice'\nWHERE si.docstatus = 1\n    AND si.is_return = 0\n    AND si.outstanding_amount = 0\n    AND EXISTS (\n        SELECT 1 FROM `tabPayment Entry Reference` per\n        JOIN `tabPayment Entry` pe ON pe.name = per.parent AND pe.docstatus = 1\n        WHERE per.reference_doctype = 'Sales Invoice' AND per.reference_name = si.name\n            AND pe.posting_date = si.posting_date\n    )\n    AND NOT EXISTS (\n        SELECT 1 FROM `tabPayment Entry Reference` per2\n        JOIN `tabPayment Entry` pe2 ON pe2.name = per2.parent AND pe2.docstatus = 1\n        WHERE per2.reference_doctype = 'Sales Invoice' AND per2.reference_name = si.name\n            AND pe2.posting_date != si.posting_date\n    )\n    AND (%(from_date)s IS NULL OR %(from_date)s = '' OR si.posting_date >= %(from_date)s)\n    AND (%(to_date)s IS NULL OR %(to_date)s = '' OR si.posting_date <= %(to_date)s)\n    AND (%(sales_person)s IS NULL OR %(sales_person)s = '' OR st.sales_person = %(sales_person)s)\nORDER BY si.posting_date DESC, si.name\n",
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "تقرير عمولة المناديب على المبيعات النقدية",
+  "report_script": null,
+  "report_type": "Query Report",
+  "roles": [
+   {
+    "role": "System Manager"
+   },
+   {
+    "role": "Sales Manager"
+   },
+   {
+    "role": "Accounts Manager"
+   }
+  ],
+  "snapshot_report": 0,
+  "timeout": 0
  }
 ]
