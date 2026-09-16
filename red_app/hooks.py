@@ -335,3 +335,9 @@ fixtures = [
         ],
     },
 ]
+
+doc_events = {
+	"Notification Log": {
+		"after_insert": "red_app.fcm.on_notification_log_inserted"
+	}
+}

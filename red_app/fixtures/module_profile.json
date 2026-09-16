@@ -2,117 +2,6 @@
  {
   "block_modules": [
    {
-    "module": "Accounts"
-   },
-   {
-    "module": "Assets"
-   },
-   {
-    "module": "Automation"
-   },
-   {
-    "module": "Bulk Transaction"
-   },
-   {
-    "module": "Buying"
-   },
-   {
-    "module": "Communication"
-   },
-   {
-    "module": "Contacts"
-   },
-   {
-    "module": "Custom"
-   },
-   {
-    "module": "EDI"
-   },
-   {
-    "module": "Email"
-   },
-   {
-    "module": "ERPNext ETA"
-   },
-   {
-    "module": "ERPNext Integrations"
-   },
-   {
-    "module": "Geo"
-   },
-   {
-    "module": "HR"
-   },
-   {
-    "module": "Integrations"
-   },
-   {
-    "module": "Maintenance"
-   },
-   {
-    "module": "Manufacturing"
-   },
-   {
-    "module": "Mobile Control"
-   },
-   {
-    "module": "Payroll"
-   },
-   {
-    "module": "Portal"
-   },
-   {
-    "module": "Printing"
-   },
-   {
-    "module": "Projects"
-   },
-   {
-    "module": "Quality Management"
-   },
-   {
-    "module": "Redtch Theme"
-   },
-   {
-    "module": "Regional"
-   },
-   {
-    "module": "Setup"
-   },
-   {
-    "module": "Stock"
-   },
-   {
-    "module": "Subcontracting"
-   },
-   {
-    "module": "Support"
-   },
-   {
-    "module": "Telephony"
-   },
-   {
-    "module": "Utilities"
-   },
-   {
-    "module": "Website"
-   },
-   {
-    "module": "Workflow"
-   },
-   {
-    "module": "ZKTeco Checkin Sync"
-   }
-  ],
-  "docstatus": 0,
-  "doctype": "Module Profile",
-  "modified": "2026-08-12 15:12:17.260795",
-  "module_profile_name": "مندوب مبيعات",
-  "name": "مندوب مبيعات"
- },
- {
-  "block_modules": [
-   {
     "module": "cheque"
    },
    {
@@ -337,5 +226,116 @@
   "modified": "2026-09-11 22:47:27.305740",
   "module_profile_name": "مدير منطقة",
   "name": "مدير منطقة"
+ },
+ {
+  "block_modules": [
+   {
+    "module": "Accounts"
+   },
+   {
+    "module": "Assets"
+   },
+   {
+    "module": "Automation"
+   },
+   {
+    "module": "Bulk Transaction"
+   },
+   {
+    "module": "Buying"
+   },
+   {
+    "module": "Communication"
+   },
+   {
+    "module": "Contacts"
+   },
+   {
+    "module": "Custom"
+   },
+   {
+    "module": "EDI"
+   },
+   {
+    "module": "Email"
+   },
+   {
+    "module": "ERPNext ETA"
+   },
+   {
+    "module": "ERPNext Integrations"
+   },
+   {
+    "module": "Geo"
+   },
+   {
+    "module": "HR"
+   },
+   {
+    "module": "Integrations"
+   },
+   {
+    "module": "Maintenance"
+   },
+   {
+    "module": "Manufacturing"
+   },
+   {
+    "module": "Mobile Control"
+   },
+   {
+    "module": "Payroll"
+   },
+   {
+    "module": "Portal"
+   },
+   {
+    "module": "Printing"
+   },
+   {
+    "module": "Projects"
+   },
+   {
+    "module": "Quality Management"
+   },
+   {
+    "module": "Redtch Theme"
+   },
+   {
+    "module": "Regional"
+   },
+   {
+    "module": "Setup"
+   },
+   {
+    "module": "Stock"
+   },
+   {
+    "module": "Subcontracting"
+   },
+   {
+    "module": "Support"
+   },
+   {
+    "module": "Telephony"
+   },
+   {
+    "module": "Utilities"
+   },
+   {
+    "module": "Website"
+   },
+   {
+    "module": "Workflow"
+   },
+   {
+    "module": "ZKTeco Checkin Sync"
+   }
+  ],
+  "docstatus": 0,
+  "doctype": "Module Profile",
+  "modified": "2026-08-12 15:12:17.260795",
+  "module_profile_name": "مندوب مبيعات",
+  "name": "مندوب مبيعات"
  }
 ]

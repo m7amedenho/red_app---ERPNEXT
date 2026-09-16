@@ -14,7 +14,7 @@
     "fieldname": "from_date",
     "fieldtype": "Date",
     "label": "من تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    },
@@ -23,7 +23,7 @@
     "fieldname": "to_date",
     "fieldtype": "Date",
     "label": "إلى تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    }
@@ -32,7 +32,7 @@
   "javascript": null,
   "json": null,
   "letter_head": "الترويسة الرئيسية",
-  "modified": "2026-09-05 09:48:24.093295",
+  "modified": "2026-09-14 16:54:53.200630",
   "module": "Red App",
   "name": "تقرير مصروفات المندوبين",
   "prepared_report": 0,
@@ -80,7 +80,7 @@
     "fieldname": "from_date",
     "fieldtype": "Date",
     "label": "من تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    },
@@ -89,7 +89,7 @@
     "fieldname": "to_date",
     "fieldtype": "Date",
     "label": "إلى تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    }
@@ -98,7 +98,7 @@
   "javascript": null,
   "json": null,
   "letter_head": "الترويسة الرئيسية",
-  "modified": "2026-09-05 09:48:24.703740",
+  "modified": "2026-09-14 16:54:53.144741",
   "module": "Red App",
   "name": "تقرير مصروفات السيارات",
   "prepared_report": 0,
@@ -146,7 +146,7 @@
     "fieldname": "item_code",
     "fieldtype": "Link",
     "label": "الصنف",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": "Item",
     "wildcard_filter": 0
    },
@@ -155,7 +155,7 @@
     "fieldname": "warehouse",
     "fieldtype": "Link",
     "label": "المخزن",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": "Warehouse",
     "wildcard_filter": 0
    },
@@ -164,7 +164,7 @@
     "fieldname": "from_date",
     "fieldtype": "Date",
     "label": "من تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    },
@@ -173,7 +173,7 @@
     "fieldname": "to_date",
     "fieldtype": "Date",
     "label": "إلى تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    }
@@ -182,7 +182,7 @@
   "javascript": null,
   "json": null,
   "letter_head": "الترويسة الرئيسية",
-  "modified": "2026-09-11 21:57:33.235666",
+  "modified": "2026-09-14 16:54:53.087979",
   "module": "Red App",
   "name": "حركة الصنف",
   "prepared_report": 0,
@@ -213,7 +213,7 @@
   "timeout": 0
  },
  {
-  "add_total_row": 0,
+  "add_total_row": 1,
   "add_translate_data": 0,
   "columns": [],
   "disable_prepared_report_automation": 0,
@@ -227,7 +227,7 @@
     "fieldname": "customer",
     "fieldtype": "Link",
     "label": "العميل",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": "Customer",
     "wildcard_filter": 0
    },
@@ -236,7 +236,7 @@
     "fieldname": "from_date",
     "fieldtype": "Date",
     "label": "من تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    },
@@ -245,7 +245,7 @@
     "fieldname": "to_date",
     "fieldtype": "Date",
     "label": "إلى تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    }
@@ -254,7 +254,7 @@
   "javascript": null,
   "json": null,
   "letter_head": "الترويسة الرئيسية",
-  "modified": "2026-09-11 21:57:33.301666",
+  "modified": "2026-09-15 12:52:47.831135",
   "module": "Red App",
   "name": "كشف حساب العميل",
   "prepared_report": 0,
@@ -262,8 +262,8 @@
   "ref_doctype": "Customer",
   "reference_report": null,
   "report_name": "كشف حساب العميل",
-  "report_script": null,
-  "report_type": "Query Report",
+  "report_script": "columns = [\n    {\"fieldname\": \"posting_date\", \"label\": \"التاريخ\", \"fieldtype\": \"Date\", \"width\": 100},\n    {\"fieldname\": \"party\", \"label\": \"كود العميل\", \"fieldtype\": \"Link\", \"options\": \"Customer\", \"width\": 120},\n    {\"fieldname\": \"customer_name\", \"label\": \"اسم العميل\", \"fieldtype\": \"Data\", \"width\": 180},\n    {\"fieldname\": \"voucher_type_name\", \"label\": \"نوع المستند\", \"fieldtype\": \"Data\", \"width\": 150},\n    {\"fieldname\": \"voucher_no\", \"label\": \"رقم المستند\", \"fieldtype\": \"Dynamic Link\", \"options\": \"voucher_type\", \"width\": 150},\n    {\"fieldname\": \"voucher_type\", \"label\": \"voucher_type\", \"fieldtype\": \"Data\", \"hidden\": 1},\n    {\"fieldname\": \"debit\", \"label\": \"مدين\", \"fieldtype\": \"Currency\", \"width\": 120},\n    {\"fieldname\": \"credit\", \"label\": \"دائن\", \"fieldtype\": \"Currency\", \"width\": 120},\n    {\"fieldname\": \"balance\", \"label\": \"الرصيد\", \"fieldtype\": \"Currency\", \"width\": 120},\n    {\"fieldname\": \"remarks\", \"label\": \"ملاحظات\", \"fieldtype\": \"Data\", \"width\": 280}\n]\n\nresult_data = []\nconditions = \"gle.docstatus = 1 AND gle.is_cancelled = 0 AND gle.party_type = 'Customer'\"\nif filters.get(\"customer\"):\n    conditions += \" AND gle.party = %(customer)s\"\n\nopening_balance = 0.0\n\nif filters.get(\"from_date\"):\n    opening_sql = \"SELECT SUM(debit) - SUM(credit) FROM `tabGL Entry` gle WHERE \" + conditions + \" AND gle.posting_date < %(from_date)s\"\n    opening_res = frappe.db.sql(opening_sql, filters)\n    if opening_res and opening_res[0][0]:\n        opening_balance = float(opening_res[0][0])\n    \n    if opening_balance != 0:\n        result_data.append({\n            \"party\": filters.get(\"customer\"),\n            \"voucher_type_name\": \"رصيد افتتاحي\",\n            \"balance\": opening_balance\n        })\n\nif filters.get(\"from_date\"):\n    conditions += \" AND gle.posting_date >= %(from_date)s\"\nif filters.get(\"to_date\"):\n    conditions += \" AND gle.posting_date <= %(to_date)s\"\n\nsql = \"SELECT gle.posting_date, gle.party, (SELECT customer_name FROM `tabCustomer` WHERE name = gle.party) as customer_name, CASE gle.voucher_type WHEN 'Sales Invoice' THEN 'فاتورة مبيعات' WHEN 'Purchase Invoice' THEN 'فاتورة مشتريات' WHEN 'Payment Entry' THEN CASE (SELECT pe.payment_type FROM `tabPayment Entry` pe WHERE pe.name = gle.voucher_no) WHEN 'Receive' THEN 'سند قبض' WHEN 'Pay' THEN 'سند صرف' WHEN 'Internal Transfer' THEN 'تحويل بنكي' ELSE 'سند قبض/صرف' END WHEN 'Journal Entry' THEN 'قيد يومية' WHEN 'POS Invoice' THEN 'فاتورة نقاط بيع' WHEN 'Delivery Note' THEN 'إذن تسليم' WHEN 'Purchase Receipt' THEN 'إذن استلام مشتريات' WHEN 'Stock Entry' THEN 'حركة مخزون' WHEN 'Asset' THEN 'أصل ثابت' WHEN 'Fees' THEN 'رسوم' ELSE gle.voucher_type END as voucher_type_name, gle.voucher_no, gle.voucher_type, gle.debit, gle.credit, COALESCE(NULLIF(gle.remarks, ''), CONCAT(CASE gle.voucher_type WHEN 'Sales Invoice' THEN 'فاتورة مبيعات' WHEN 'Purchase Invoice' THEN 'فاتورة مشتريات' WHEN 'Payment Entry' THEN CASE (SELECT pe.payment_type FROM `tabPayment Entry` pe WHERE pe.name = gle.voucher_no) WHEN 'Receive' THEN 'سند قبض' WHEN 'Pay' THEN 'سند صرف' WHEN 'Internal Transfer' THEN 'تحويل بنكي' ELSE 'سند قبض/صرف' END WHEN 'Journal Entry' THEN 'قيد يومية' WHEN 'POS Invoice' THEN 'فاتورة نقاط بيع' WHEN 'Delivery Note' THEN 'إذن تسليم' WHEN 'Purchase Receipt' THEN 'إذن استلام مشتريات' WHEN 'Stock Entry' THEN 'حركة مخزون' WHEN 'Asset' THEN 'أصل ثابت' WHEN 'Fees' THEN 'رسوم' ELSE gle.voucher_type END, ' رقم ', gle.voucher_no)) as remarks FROM `tabGL Entry` gle WHERE \" + conditions + \" ORDER BY gle.posting_date ASC, gle.creation ASC\"\nentries = frappe.db.sql(sql, filters, as_dict=1)\n\nbalance = opening_balance\ntotal_debit = 0.0\ntotal_credit = 0.0\n\nfor entry in entries:\n    debit = float(entry.debit) if entry.debit else 0.0\n    credit = float(entry.credit) if entry.credit else 0.0\n    total_debit += debit\n    total_credit += credit\n    balance += debit - credit\n    entry.balance = balance\n    result_data.append(entry)\n\nresult_data.append({\n    \"voucher_type_name\": \"الإجمالي\",\n    \"debit\": total_debit,\n    \"credit\": total_credit,\n    \"balance\": balance\n})\n\nresult_data.append({\n    \"voucher_type_name\": \"الإجمالي النهائي بالمديونية\",\n    \"balance\": balance\n})\n\nreport_summary = [\n    {\"value\": balance, \"indicator\": \"Red\" if balance > 0 else \"Green\", \"label\": \"الإجمالي النهائي بالمديونية\", \"datatype\": \"Currency\"}\n]\n\ndata = (columns, result_data, None, None, report_summary)",
+  "report_type": "Script Report",
   "roles": [
    {
     "role": "Accounts User"
@@ -290,7 +290,7 @@
     "fieldname": "company",
     "fieldtype": "Link",
     "label": "الشركة",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": "Company",
     "wildcard_filter": 0
    },
@@ -299,7 +299,7 @@
     "fieldname": "from_date",
     "fieldtype": "Date",
     "label": "من تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    },
@@ -308,7 +308,7 @@
     "fieldname": "to_date",
     "fieldtype": "Date",
     "label": "إلى تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    }
@@ -317,7 +317,7 @@
   "javascript": null,
   "json": null,
   "letter_head": "الترويسة الرئيسية",
-  "modified": "2026-09-11 20:18:39.968720",
+  "modified": "2026-09-14 16:54:52.987279",
   "module": "Red App",
   "name": "ربحية العميل",
   "prepared_report": 0,
@@ -350,7 +350,7 @@
     "fieldname": "company",
     "fieldtype": "Link",
     "label": "الشركة",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": "Company",
     "wildcard_filter": 0
    },
@@ -359,7 +359,7 @@
     "fieldname": "from_date",
     "fieldtype": "Date",
     "label": "من تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    },
@@ -368,7 +368,7 @@
     "fieldname": "to_date",
     "fieldtype": "Date",
     "label": "إلى تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    }
@@ -377,7 +377,7 @@
   "javascript": null,
   "json": null,
   "letter_head": "الترويسة الرئيسية",
-  "modified": "2026-09-11 20:18:39.988054",
+  "modified": "2026-09-14 16:54:52.903746",
   "module": "Red App",
   "name": "ربحية الصنف",
   "prepared_report": 0,
@@ -410,7 +410,7 @@
     "fieldname": "sales_person",
     "fieldtype": "Link",
     "label": "المندوب",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": "Sales Person",
     "wildcard_filter": 0
    },
@@ -419,7 +419,7 @@
     "fieldname": "company",
     "fieldtype": "Link",
     "label": "الشركة",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": "Company",
     "wildcard_filter": 0
    },
@@ -428,7 +428,7 @@
     "fieldname": "from_date",
     "fieldtype": "Date",
     "label": "من تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    },
@@ -437,7 +437,7 @@
     "fieldname": "to_date",
     "fieldtype": "Date",
     "label": "إلى تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    }
@@ -446,7 +446,7 @@
   "javascript": null,
   "json": null,
   "letter_head": "الترويسة الرئيسية",
-  "modified": "2026-09-11 21:57:33.359248",
+  "modified": "2026-09-14 16:54:52.859344",
   "module": "Red App",
   "name": "ربحية مندوب",
   "prepared_report": 0,
@@ -479,7 +479,7 @@
     "fieldname": "sales_person",
     "fieldtype": "Link",
     "label": "المندوب",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": "Sales Person",
     "wildcard_filter": 0
    },
@@ -488,7 +488,7 @@
     "fieldname": "company",
     "fieldtype": "Link",
     "label": "الشركة",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": "Company",
     "wildcard_filter": 0
    }
@@ -497,7 +497,7 @@
   "javascript": null,
   "json": null,
   "letter_head": "الترويسة الرئيسية",
-  "modified": "2026-09-11 21:57:33.407720",
+  "modified": "2026-09-14 16:54:52.812105",
   "module": "Red App",
   "name": "مديونية مندوب",
   "prepared_report": 0,
@@ -533,7 +533,7 @@
     "fieldname": "from_date",
     "fieldtype": "Date",
     "label": "من تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    },
@@ -542,7 +542,7 @@
     "fieldname": "to_date",
     "fieldtype": "Date",
     "label": "إلى تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    }
@@ -551,7 +551,7 @@
   "javascript": null,
   "json": null,
   "letter_head": "الترويسة الرئيسية",
-  "modified": "2026-09-05 10:36:47.129696",
+  "modified": "2026-09-14 16:54:52.762550",
   "module": "Red App",
   "name": "تقرير أداء المناديب",
   "prepared_report": 0,
@@ -570,7 +570,7 @@
   "timeout": 0
  },
  {
-  "add_total_row": 0,
+  "add_total_row": 1,
   "add_translate_data": 0,
   "columns": [],
   "disable_prepared_report_automation": 0,
@@ -584,7 +584,7 @@
     "fieldname": "company",
     "fieldtype": "Link",
     "label": "الشركة",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": "Company",
     "wildcard_filter": 0
    },
@@ -593,7 +593,7 @@
     "fieldname": "account",
     "fieldtype": "Link",
     "label": "الحساب",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": "Account",
     "wildcard_filter": 0
    },
@@ -602,7 +602,7 @@
     "fieldname": "from_date",
     "fieldtype": "Date",
     "label": "من تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    },
@@ -611,7 +611,7 @@
     "fieldname": "to_date",
     "fieldtype": "Date",
     "label": "إلى تاريخ",
-    "mandatory": 0,
+    "mandatory": 1,
     "options": null,
     "wildcard_filter": 0
    }
@@ -620,7 +620,7 @@
   "javascript": null,
   "json": null,
   "letter_head": "الترويسة الرئيسية",
-  "modified": "2026-09-13 14:41:56.089321",
+  "modified": "2026-09-14 17:28:13.082703",
   "module": "Red App",
   "name": "دفتر الأستاذ التفصيلي",
   "prepared_report": 0,
@@ -628,8 +628,8 @@
   "ref_doctype": "GL Entry",
   "reference_report": null,
   "report_name": "دفتر الأستاذ التفصيلي",
-  "report_script": null,
-  "report_type": "Query Report",
+  "report_script": "\ncolumns = [\n    {\"fieldname\": \"posting_date\", \"label\": \"التاريخ\", \"fieldtype\": \"Date\", \"width\": 100},\n    {\"fieldname\": \"account\", \"label\": \"الحساب\", \"fieldtype\": \"Link\", \"options\": \"Account\", \"width\": 200},\n    {\"fieldname\": \"party\", \"label\": \"الطرف\", \"fieldtype\": \"Data\", \"width\": 150},\n    {\"fieldname\": \"voucher_type_name\", \"label\": \"نوع المستند\", \"fieldtype\": \"Data\", \"width\": 140},\n    {\"fieldname\": \"voucher_no\", \"label\": \"رقم المستند\", \"fieldtype\": \"Dynamic Link\", \"options\": \"voucher_type\", \"width\": 150},\n    {\"fieldname\": \"voucher_type\", \"label\": \"voucher_type\", \"fieldtype\": \"Data\", \"hidden\": 1},\n    {\"fieldname\": \"debit\", \"label\": \"مدين\", \"fieldtype\": \"Currency\", \"width\": 120},\n    {\"fieldname\": \"credit\", \"label\": \"دائن\", \"fieldtype\": \"Currency\", \"width\": 120},\n    {\"fieldname\": \"balance\", \"label\": \"الرصيد\", \"fieldtype\": \"Currency\", \"width\": 120},\n    {\"fieldname\": \"against\", \"label\": \"مقابل\", \"fieldtype\": \"Data\", \"width\": 200},\n    {\"fieldname\": \"remarks\", \"label\": \"ملاحظات\", \"fieldtype\": \"Data\", \"width\": 280}\n]\n\ndata = []\nconditions = \"gle.docstatus = 1 AND gle.is_cancelled = 0\"\nif filters.get(\"company\"):\n    conditions += \" AND gle.company = %(company)s\"\nif filters.get(\"account\"):\n    conditions += \" AND gle.account = %(account)s\"\nif filters.get(\"party\"):\n    conditions += \" AND gle.party = %(party)s\"\n\nopening_balance = 0.0\n\nif filters.get(\"from_date\"):\n    opening_sql = f\"SELECT SUM(debit) - SUM(credit) FROM `tabGL Entry` gle WHERE {conditions} AND gle.posting_date < %(from_date)s\"\n    opening_res = frappe.db.sql(opening_sql, filters)\n    if opening_res and opening_res[0][0]:\n        opening_balance = float(opening_res[0][0])\n    \n    if opening_balance != 0:\n        data.append({\n            \"account\": filters.get(\"account\"),\n            \"party\": filters.get(\"party\"),\n            \"voucher_type_name\": \"رصيد افتتاحي\",\n            \"balance\": opening_balance\n        })\n\nif filters.get(\"from_date\"):\n    conditions += \" AND gle.posting_date >= %(from_date)s\"\nif filters.get(\"to_date\"):\n    conditions += \" AND gle.posting_date <= %(to_date)s\"\n\nsql = f\"SELECT gle.posting_date, gle.account, CASE gle.voucher_type WHEN 'Sales Invoice' THEN 'فاتورة مبيعات' WHEN 'Purchase Invoice' THEN 'فاتورة مشتريات' WHEN 'Payment Entry' THEN CASE (SELECT pe.payment_type FROM `tabPayment Entry` pe WHERE pe.name = gle.voucher_no) WHEN 'Receive' THEN 'سند قبض' WHEN 'Pay' THEN 'سند صرف' WHEN 'Internal Transfer' THEN 'تحويل بنكي' ELSE 'سند قبض/صرف' END WHEN 'Journal Entry' THEN 'قيد يومية' WHEN 'POS Invoice' THEN 'فاتورة نقاط بيع' WHEN 'Delivery Note' THEN 'إذن تسليم' WHEN 'Purchase Receipt' THEN 'إذن استلام مشتريات' WHEN 'Stock Entry' THEN 'حركة مخزون' WHEN 'Asset' THEN 'أصل ثابت' WHEN 'Fees' THEN 'رسوم' WHEN 'Expense Claim' THEN 'مطالبة مصروفات' ELSE gle.voucher_type END as voucher_type_name, gle.voucher_no, gle.voucher_type, gle.party, gle.debit, gle.credit, gle.against, COALESCE(NULLIF(gle.remarks, ''), '') as remarks FROM `tabGL Entry` gle WHERE {conditions} ORDER BY gle.posting_date ASC, gle.creation ASC\"\nentries = frappe.db.sql(sql, filters, as_dict=1)\n\nbalance = opening_balance\nfor entry in entries:\n    balance += float(entry.debit) - float(entry.credit)\n    entry.balance = balance\n    data.append(entry)\n\n\n",
+  "report_type": "Script Report",
   "roles": [
    {
     "role": "Accounts User"
@@ -702,6 +702,44 @@
    },
    {
     "role": "Accounts Manager"
+   }
+  ],
+  "snapshot_report": 0,
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disable_prepared_report_automation": 0,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "doctype_to_sync": [],
+  "filters": [],
+  "is_standard": "No",
+  "javascript": "\n    frappe.query_reports[\"قائمة أسعار الأصناف\"] = {\n        \"filters\": [\n            {\n                \"fieldname\":\"item_group\",\n                \"label\": __(\"مجموعة الصنف\"),\n                \"fieldtype\": \"Link\",\n                \"options\": \"Item Group\",\n                \"width\": \"80\"\n            },\n            {\n                \"fieldname\":\"price_list\",\n                \"label\": __(\"قائمة الأسعار\"),\n                \"fieldtype\": \"Link\",\n                \"options\": \"Price List\",\n                \"width\": \"80\"\n            },\n            {\n                \"fieldname\":\"item_code\",\n                \"label\": __(\"الصنف\"),\n                \"fieldtype\": \"Link\",\n                \"options\": \"Item\",\n                \"width\": \"80\"\n            }\n        ]\n    };\n    ",
+  "json": null,
+  "letter_head": "الترويسة الرئيسية",
+  "modified": "2026-09-15 12:41:59.310154",
+  "module": "Selling",
+  "name": "قائمة أسعار الأصناف",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Item Price",
+  "reference_report": null,
+  "report_name": "قائمة أسعار الأصناف",
+  "report_script": "\ncolumns = [\n    {\"fieldname\": \"item_code\", \"label\": \"كود الصنف\", \"fieldtype\": \"Link\", \"options\": \"Item\", \"width\": 120},\n    {\"fieldname\": \"item_name\", \"label\": \"اسم الصنف\", \"fieldtype\": \"Data\", \"width\": 200},\n    {\"fieldname\": \"item_group\", \"label\": \"مجموعة الصنف\", \"fieldtype\": \"Link\", \"options\": \"Item Group\", \"width\": 150},\n    {\"fieldname\": \"price_list\", \"label\": \"قائمة الأسعار\", \"fieldtype\": \"Link\", \"options\": \"Price List\", \"width\": 150},\n    {\"fieldname\": \"price_list_rate\", \"label\": \"السعر\", \"fieldtype\": \"Currency\", \"options\": \"currency\", \"width\": 120},\n    {\"fieldname\": \"uom\", \"label\": \"وحدة القياس\", \"fieldtype\": \"Link\", \"options\": \"UOM\", \"width\": 100},\n    {\"fieldname\": \"currency\", \"label\": \"العملة\", \"fieldtype\": \"Link\", \"options\": \"Currency\", \"width\": 100}\n]\n\nconditions = \"1=1\"\nif filters.get(\"item_group\"):\n    conditions += \" AND i.item_group = %(item_group)s\"\nif filters.get(\"price_list\"):\n    conditions += \" AND ip.price_list = %(price_list)s\"\nif filters.get(\"item_code\"):\n    conditions += \" AND ip.item_code = %(item_code)s\"\n\nsql = \"SELECT ip.item_code, ip.item_name, i.item_group, ip.price_list, ip.price_list_rate, ip.uom, ip.currency FROM `tabItem Price` ip LEFT JOIN `tabItem` i ON ip.item_code = i.name WHERE \" + conditions + \" ORDER BY i.item_group, ip.item_code, ip.price_list\"\ndata = frappe.db.sql(sql, filters, as_dict=1)\n\n\ndata = (columns, result_data, None, None, None)",
+  "report_type": "Script Report",
+  "roles": [
+   {
+    "role": "Sales User"
+   },
+   {
+    "role": "Sales Master Manager"
+   },
+   {
+    "role": "Purchase Master Manager"
    }
   ],
   "snapshot_report": 0,
