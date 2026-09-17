@@ -277,6 +277,10 @@ fixtures = [
     {"doctype": "Custom DocPerm"},
     {"doctype": "Workflow"},
     {
+        "doctype": "DocType",
+        "filters": [["custom", "=", 1], ["name", "=", "Customer Visit"]]
+    },
+    {
         "doctype": "Print Format",
         "filters": [["standard", "=", "No"]],
     },
