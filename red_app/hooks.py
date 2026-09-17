@@ -26,7 +26,7 @@ app_license = "gpl-3.0"
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/red_app/css/red_app.css"
-# app_include_js = "/assets/red_app/js/red_app.js"
+app_include_js = "/assets/red_app/js/red_app.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/red_app/css/red_app.css"
@@ -341,3 +341,5 @@ doc_events = {
 		"after_insert": "red_app.fcm.on_notification_log_inserted"
 	}
 }
+
+doctype_list_js = {"Sales Invoice": "public/js/sales_invoice_list.js"}
