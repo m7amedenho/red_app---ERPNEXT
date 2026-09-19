@@ -104,7 +104,7 @@
   "doctype_event": "After Save",
   "enable_rate_limit": 0,
   "event_frequency": "All",
-  "modified": "2026-09-18 01:03:29.693372",
+  "modified": "2026-09-18 01:03:32.884003",
   "module": "Red App",
   "name": "إشعارات موافقات العملاء",
   "rate_limit_count": 5,

@@ -145,10 +145,9 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Deprecated - no longer auto-created. Payment Entries should reference the linked Account directly.",
    "fieldname": "mode_of_payment",
    "fieldtype": "Link",
-   "hidden": 1,
+   "in_list_view": 1,
    "label": "Mode of Payment",
    "options": "Mode of Payment",
    "read_only": 1

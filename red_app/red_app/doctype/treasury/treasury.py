@@ -13,6 +13,7 @@ class Treasury(NestedSet):
         super().after_insert()
         if self.is_group:
             return
+        self.create_mode_of_payment()
         self.apply_permissions()
 
     def validate(self):
@@ -49,9 +50,95 @@ class Treasury(NestedSet):
             account_fields["account_type"] = "Cash"
             account_fields["account_currency"] = self.currency
 
+        # Auto-generate account_number based on parent's next available number
+        next_number = self._get_next_account_number(parent_account)
+        if next_number:
+            account_fields["account_number"] = next_number
+
         account = frappe.get_doc(account_fields)
         account.insert(ignore_permissions=True)
         self.account = account.name
+
+    def _get_next_account_number(self, parent_account):
+        """Generate sequential account number under the parent account."""
+        if not parent_account:
+            return None
+
+        # Get parent account number
+        parent_number = frappe.db.get_value("Account", parent_account, "account_number")
+        if not parent_number:
+            return None
+
+        # Find all existing child account numbers under this parent
+        existing = frappe.db.get_all(
+            "Account",
+            filters={"parent_account": parent_account, "company": self.company},
+            pluck="account_number"
+        )
+
+        # Filter valid numeric suffixes
+        used_numbers = []
+        for n in existing:
+            if n and str(n).startswith(str(parent_number)):
+                suffix = str(n)[len(str(parent_number)):]
+                if suffix.isdigit():
+                    used_numbers.append(int(suffix))
+
+        next_suffix = max(used_numbers) + 1 if used_numbers else 1
+        return f"{parent_number}{next_suffix:02d}"
+
+    def create_mode_of_payment(self):
+        """Create a Mode of Payment linked to this treasury's account."""
+        if not self.account:
+            return
+
+        if frappe.db.exists("Mode of Payment", self.treasury_name):
+            # Update existing MOP to link to this account
+            mop = frappe.get_doc("Mode of Payment", self.treasury_name)
+        else:
+            # Determine payment type from treasury_type
+            mop_type_map = {
+                "Main": "Cash",
+                "Branch": "Cash",
+                "Sales Rep": "Cash",
+                "General": "Cash",
+            }
+            # If treasury name suggests bank/electronic, use Bank/Phone
+            name_lower = self.treasury_name.lower()
+            if any(kw in name_lower for kw in ["بنك", "bank", "بنكي"]):
+                mop_type = "Bank"
+            elif any(kw in name_lower for kw in ["محفظة", "اليكتروني", "الكتروني", "electronic", "wallet", "phone"]):
+                mop_type = "Phone"
+            else:
+                mop_type = mop_type_map.get(self.treasury_type, "Cash")
+
+            mop = frappe.get_doc({
+                "doctype": "Mode of Payment",
+                "mode_of_payment": self.treasury_name,
+                "type": mop_type,
+            })
+
+        # Ensure the account is linked for this company
+        company_linked = False
+        for row in mop.get("accounts") or []:
+            if row.company == self.company:
+                row.default_account = self.account
+                company_linked = True
+                break
+
+        if not company_linked:
+            mop.append("accounts", {
+                "company": self.company,
+                "default_account": self.account
+            })
+
+        if mop.is_new():
+            mop.insert(ignore_permissions=True)
+        else:
+            mop.save(ignore_permissions=True)
+
+        self.mode_of_payment = mop.name
+        frappe.db.set_value("Treasury", self.name, "mode_of_payment", mop.name, update_modified=False)
 
     def get_default_parent_account(self):
         # يبحث بنوع الحساب "Cash" بدل الاسم الحرفي "Cash" عشان يشتغل مع أي شجرة حسابات
