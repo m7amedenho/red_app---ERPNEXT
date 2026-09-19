@@ -1,0 +1,114 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-07-24 23:36:40.938387",
+  "name": "Approve",
+  "workflow_action_name": "Approve"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-07-24 23:36:40.941536",
+  "name": "Reject",
+  "workflow_action_name": "Reject"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-07-24 23:36:40.943087",
+  "name": "Review",
+  "workflow_action_name": "Review"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-08-12 14:47:20.006871",
+  "name": "إرسال للاعتماد",
+  "workflow_action_name": "إرسال للاعتماد"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-08-12 14:47:32.862365",
+  "name": "موافقة المنطقة",
+  "workflow_action_name": "موافقة المنطقة"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-08-12 14:47:43.960216",
+  "name": "موافقة الحسابات",
+  "workflow_action_name": "موافقة الحسابات"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-08-12 14:48:03.756618",
+  "name": "اعتماد نهائي",
+  "workflow_action_name": "اعتماد نهائي"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-08-12 14:48:22.532935",
+  "name": "رفض الطلبية",
+  "workflow_action_name": "رفض الطلبية"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-09-03 15:06:07.705578",
+  "name": "رفض التسجيل",
+  "workflow_action_name": "رفض التسجيل"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-09-03 15:06:07.809739",
+  "name": "طلب تعديل البيانات",
+  "workflow_action_name": "طلب تعديل البيانات"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-09-03 15:25:56.988882",
+  "name": "رفض الطلب",
+  "workflow_action_name": "رفض الطلب"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-09-15 07:01:33.851452",
+  "name": "رفض الفاتورة",
+  "workflow_action_name": "رفض الفاتورة"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-08-12 14:47:26.493930",
+  "name": "إرسال للحسابات",
+  "workflow_action_name": "إرسال للحسابات"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-08-12 14:47:39.056842",
+  "name": "طلب تعديل",
+  "workflow_action_name": "طلب تعديل"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-08-12 14:48:38.699544",
+  "name": "إعادة إرسال للحسابات",
+  "workflow_action_name": "إعادة إرسال للحسابات"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-08-12 14:48:32.175329",
+  "name": "إعادة إرسال للاعتماد",
+  "workflow_action_name": "إعادة إرسال للاعتماد"
+ }
+]

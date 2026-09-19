@@ -1,0 +1,110 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "question-sign",
+  "modified": "2026-07-24 23:36:40.891410",
+  "name": "Pending",
+  "style": "",
+  "workflow_state_name": "Pending"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "ok-sign",
+  "modified": "2026-07-24 23:36:40.895323",
+  "name": "Approved",
+  "style": "Success",
+  "workflow_state_name": "Approved"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "remove",
+  "modified": "2026-07-24 23:36:40.897412",
+  "name": "Rejected",
+  "style": "Danger",
+  "workflow_state_name": "Rejected"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-09-03 16:17:40.158442",
+  "name": "في انتظار أمين المخزن",
+  "style": "",
+  "workflow_state_name": "في انتظار أمين المخزن"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-09-04 23:53:53.160116",
+  "name": "تم النقل",
+  "style": "Success",
+  "workflow_state_name": "تم النقل"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-08-12 14:49:04.313182",
+  "name": "مرفوض",
+  "style": "Danger",
+  "workflow_state_name": "مرفوض"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-08-12 14:44:42.422106",
+  "name": "معتمد نهائيا",
+  "style": "",
+  "workflow_state_name": "معتمد نهائيا"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-08-12 14:42:22.589859",
+  "name": "مسودة",
+  "style": "",
+  "workflow_state_name": "مسودة"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-08-12 14:46:30.471671",
+  "name": "في انتظار المدير العام",
+  "style": "Info",
+  "workflow_state_name": "في انتظار المدير العام"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-08-12 14:46:09.165176",
+  "name": "مطلوب تعديل",
+  "style": "Warning",
+  "workflow_state_name": "مطلوب تعديل"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-08-12 14:46:42.132406",
+  "name": "في انتظار الحسابات",
+  "style": "Info",
+  "workflow_state_name": "في انتظار الحسابات"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-08-12 14:46:50.112252",
+  "name": "في انتظار مدير المنطقة",
+  "style": "Info",
+  "workflow_state_name": "في انتظار مدير المنطقة"
+ }
+]
