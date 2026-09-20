@@ -110,5 +110,12 @@
   "modified": "2026-08-12 14:48:32.175329",
   "name": "إعادة إرسال للاعتماد",
   "workflow_action_name": "إعادة إرسال للاعتماد"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-09-20 15:22:33",
+  "name": "اعتماد مباشر (للمكتب)",
+  "workflow_action_name": "اعتماد مباشر (للمكتب)"
  }
 ]
