@@ -106,5 +106,14 @@
   "name": "في انتظار مدير المنطقة",
   "style": "Info",
   "workflow_state_name": "في انتظار مدير المنطقة"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2026-09-20 16:01:15.625146",
+  "name": "معتمد (مكتب)",
+  "style": "Success",
+  "workflow_state_name": "معتمد (مكتب)"
  }
 ]

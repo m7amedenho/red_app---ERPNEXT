@@ -117,5 +117,12 @@
   "modified": "2026-09-20 15:22:33",
   "name": "اعتماد مباشر (للمكتب)",
   "workflow_action_name": "اعتماد مباشر (للمكتب)"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2026-09-20 16:02:28.179667",
+  "name": "إرسال للمدير العام",
+  "workflow_action_name": "إرسال للمدير العام"
  }
 ]
