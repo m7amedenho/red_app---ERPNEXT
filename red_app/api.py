@@ -228,7 +228,16 @@ def confirm_material_receipt(stock_entry_name, items=None):
     if source_doc.get("custom_is_received"):
         frappe.throw("الشحنة مسجلة كمستلمة بالفعل، لكن حركة الاستلام غير موجودة")
 
-    draft = make_stock_in_entry(stock_entry_name)
+    # ERPNext's mapper performs its own Stock Entry `read` permission check.
+    # The mobile sales rep intentionally does not have broad Stock Entry read
+    # access, so elevate only for the read-only mapping after the ownership
+    # check above, then restore the real user before any insert/submit.
+    request_user = frappe.session.user
+    try:
+        frappe.set_user("Administrator")
+        draft = make_stock_in_entry(stock_entry_name)
+    finally:
+        frappe.set_user(request_user)
     doc = frappe.get_doc(draft)
     doc.set_posting_time = 1
     doc.posting_date = frappe.utils.today()
