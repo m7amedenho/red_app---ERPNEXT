@@ -12,7 +12,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2018-02-13 04:47:04.158213",
   "module": "Manufacturing",
   "name": "Work Order Stock Report",
@@ -123,7 +123,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2017-04-17 00:45:10.139004",
   "module": "CRM",
   "name": "Lead Owner Efficiency",
@@ -202,7 +202,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2017-07-13 17:14:40.408706",
   "module": "Support",
   "name": "Support Hour Distribution",
@@ -715,6 +715,47 @@
   "javascript": null,
   "json": null,
   "letter_head": null,
+  "modified": "2018-06-01 09:39:39.604944",
+  "module": "Selling",
+  "name": "Address And Contacts",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Address",
+  "reference_report": null,
+  "report_name": "Address And Contacts",
+  "report_script": null,
+  "report_type": "Script Report",
+  "roles": [
+   {
+    "role": "Sales User"
+   },
+   {
+    "role": "Purchase User"
+   },
+   {
+    "role": "Maintenance User"
+   },
+   {
+    "role": "Accounts User"
+   }
+  ],
+  "snapshot_report": 0,
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disable_prepared_report_automation": 0,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "doctype_to_sync": [],
+  "filters": [],
+  "is_standard": "Yes",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
   "modified": "2026-03-26 15:44:28.577728",
   "module": "HR",
   "name": "Daily Work Summary Replies",
@@ -869,7 +910,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2019-01-17 08:30:41.863572",
   "module": "Regional",
   "name": "IRS 1099",
@@ -1056,7 +1097,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2019-02-12 14:32:16.392521",
   "module": "Manufacturing",
   "name": "Production Analytics",
@@ -1617,6 +1658,50 @@
   "javascript": null,
   "json": null,
   "letter_head": null,
+  "modified": "2019-04-25 22:20:59.033199",
+  "module": "Selling",
+  "name": "Territory Target Variance Based On Item Group",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Sales Order",
+  "reference_report": null,
+  "report_name": "Territory Target Variance Based On Item Group",
+  "report_script": null,
+  "report_type": "Script Report",
+  "roles": [
+   {
+    "role": "Sales User"
+   },
+   {
+    "role": "Sales Manager"
+   },
+   {
+    "role": "Maintenance User"
+   },
+   {
+    "role": "Accounts User"
+   },
+   {
+    "role": "Stock User"
+   }
+  ],
+  "snapshot_report": 0,
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disable_prepared_report_automation": 0,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "doctype_to_sync": [],
+  "filters": [],
+  "is_standard": "Yes",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
   "modified": "2020-05-28 00:08:08.097494",
   "module": "Payroll",
   "name": "Bank Remittance",
@@ -1882,7 +1967,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2019-06-17 12:45:07.324014",
   "module": "Stock",
   "name": "Delayed Item Report",
@@ -1926,7 +2011,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2019-06-17 12:45:56.359322",
   "module": "Stock",
   "name": "Delayed Order Report",
@@ -2046,7 +2131,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2020-01-09 14:42:45.254751",
   "module": "Stock",
   "name": "Stock and Account Value Comparison",
@@ -2116,7 +2201,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2022-01-20 14:21:47.771591",
   "module": "Manufacturing",
   "name": "BOM Operations Time",
@@ -2151,7 +2236,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2020-03-06 11:38:05.789851",
   "module": "Manufacturing",
   "name": "Production Planning Report",
@@ -2224,7 +2309,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "Gadgets International",
+  "letter_head": null,
   "modified": "2020-04-19 16:59:47.979278",
   "module": "Manufacturing",
   "name": "Work Order Summary",
@@ -2262,7 +2347,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2020-12-30 11:49:21.713561",
   "module": "Manufacturing",
   "name": "Job Card Summary",
@@ -2303,7 +2388,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "Gadgets International",
+  "letter_head": null,
   "modified": "2020-04-20 18:26:04.345289",
   "module": "Manufacturing",
   "name": "Downtime Analysis",
@@ -2341,7 +2426,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": "{}",
-  "letter_head": "Gadgets International",
+  "letter_head": null,
   "modified": "2020-04-26 18:24:50.529940",
   "module": "Manufacturing",
   "name": "Quality Inspection Summary",
@@ -2528,7 +2613,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2020-05-15 05:18:55.838030",
   "module": "Manufacturing",
   "name": "Exponential Smoothing Forecasting",
@@ -2900,7 +2985,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "Test 2",
+  "letter_head": null,
   "modified": "2020-08-10 18:12:42.391224",
   "module": "Support",
   "name": "First Response Time for Issues",
@@ -2932,7 +3017,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "Test 2",
+  "letter_head": null,
   "modified": "2020-08-10 18:34:19.083872",
   "module": "CRM",
   "name": "First Response Time for Opportunity",
@@ -3355,6 +3440,44 @@
   "filters": [],
   "is_standard": "Yes",
   "javascript": null,
+  "json": "{}",
+  "letter_head": null,
+  "modified": "2021-04-20 13:33:19.015829",
+  "module": "Stock",
+  "name": "Serial No Ledger",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Stock Ledger Entry",
+  "reference_report": null,
+  "report_name": "Serial No Ledger",
+  "report_script": null,
+  "report_type": "Script Report",
+  "roles": [
+   {
+    "role": "Stock User"
+   },
+   {
+    "role": "Purchase User"
+   },
+   {
+    "role": "Sales User"
+   }
+  ],
+  "snapshot_report": 0,
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disable_prepared_report_automation": 0,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "doctype_to_sync": [],
+  "filters": [],
+  "is_standard": "Yes",
+  "javascript": null,
   "json": null,
   "letter_head": null,
   "modified": "2021-05-12 16:48:28.347575",
@@ -3676,7 +3799,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "Gadgets International",
+  "letter_head": null,
   "modified": "2021-11-22 17:36:14.999091",
   "module": "Manufacturing",
   "name": "Work Order Consumed Materials",
@@ -3711,7 +3834,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "Test",
+  "letter_head": null,
   "modified": "2021-12-05 19:47:18.332319",
   "module": "HR",
   "name": "Employee Exits",
@@ -3863,7 +3986,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2022-02-23 13:07:30.347861",
   "module": "Payroll",
   "name": "Income Tax Computation",
@@ -3904,7 +4027,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "abc",
+  "letter_head": null,
   "modified": "2022-05-11 04:09:20.232177",
   "module": "Stock",
   "name": "FIFO Queue vs Qty After Transaction Comparison",
@@ -4005,8 +4128,43 @@
   "filters": [],
   "is_standard": "Yes",
   "javascript": null,
+  "json": "{}",
+  "letter_head": null,
+  "modified": "2022-12-06 14:16:55.969214",
+  "module": "Stock",
+  "name": "Warehouse Wise Stock Balance",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Stock Ledger Entry",
+  "reference_report": null,
+  "report_name": "Warehouse Wise Stock Balance",
+  "report_script": null,
+  "report_type": "Script Report",
+  "roles": [
+   {
+    "role": "Stock User"
+   },
+   {
+    "role": "Accounts Manager"
+   }
+  ],
+  "snapshot_report": 0,
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disable_prepared_report_automation": 0,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "doctype_to_sync": [],
+  "filters": [],
+  "is_standard": "Yes",
+  "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2023-01-31 14:53:37.778576",
   "module": "Custom",
   "name": "Audit System Hooks",
@@ -4082,7 +4240,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": "{}",
-  "letter_head": "LetterHead",
+  "letter_head": null,
   "modified": "2023-06-27 16:40:32.493725",
   "module": "Accounts",
   "name": "Voucher-wise Balance",
@@ -4376,7 +4534,7 @@
   "timeout": 0
  },
  {
-  "add_total_row": 1,
+  "add_total_row": 0,
   "add_translate_data": 0,
   "columns": [],
   "disable_prepared_report_automation": 0,
@@ -4388,7 +4546,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "ALYF GmbH",
+  "letter_head": null,
   "modified": "2026-08-20 00:55:31.635014",
   "module": "Projects",
   "name": "Timesheet Billing Summary",
@@ -4470,7 +4628,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "Frappe",
+  "letter_head": null,
   "modified": "2024-04-07 14:46:16.056637",
   "module": "HR",
   "name": "Leave Ledger",
@@ -4511,7 +4669,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": "{}",
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2024-04-23 17:18:19.779036",
   "module": "Stock",
   "name": "Available Batch Report",
@@ -4767,7 +4925,7 @@
   "is_standard": "Yes",
   "javascript": null,
   "json": null,
-  "letter_head": "",
+  "letter_head": null,
   "modified": "2025-06-06 18:09:18.221911",
   "module": "Accounts",
   "name": "Calculated Discount Mismatch",
@@ -5265,6 +5423,63 @@
   "timeout": 0
  },
  {
+  "add_total_row": 1,
+  "add_translate_data": 0,
+  "columns": [],
+  "disable_prepared_report_automation": 0,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "doctype_to_sync": [],
+  "filters": [
+   {
+    "default": null,
+    "fieldname": "case_type",
+    "fieldtype": "Link",
+    "label": "Case Type",
+    "mandatory": 0,
+    "options": "Case Type",
+    "wildcard_filter": 0
+   },
+   {
+    "default": null,
+    "fieldname": "assigned_lawyer",
+    "fieldtype": "Link",
+    "label": "Assigned Lawyer",
+    "mandatory": 0,
+    "options": "Employee",
+    "wildcard_filter": 0
+   }
+  ],
+  "is_standard": "Yes",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
+  "modified": "2026-09-09 00:00:00",
+  "module": "Legal Management",
+  "name": "Case Status Summary",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Law Case",
+  "reference_report": null,
+  "report_name": "Case Status Summary",
+  "report_script": null,
+  "report_type": "Script Report",
+  "roles": [
+   {
+    "role": "System Manager"
+   },
+   {
+    "role": "Law Firm Partner"
+   },
+   {
+    "role": "Legal Admin"
+   }
+  ],
+  "snapshot_report": 0,
+  "timeout": 0
+ },
+ {
   "add_total_row": 0,
   "add_translate_data": 0,
   "columns": [],
@@ -5355,63 +5570,6 @@
    },
    {
     "role": "Lawyer"
-   }
-  ],
-  "snapshot_report": 0,
-  "timeout": 0
- },
- {
-  "add_total_row": 1,
-  "add_translate_data": 0,
-  "columns": [],
-  "disable_prepared_report_automation": 0,
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Report",
-  "doctype_to_sync": [],
-  "filters": [
-   {
-    "default": null,
-    "fieldname": "case_type",
-    "fieldtype": "Link",
-    "label": "Case Type",
-    "mandatory": 0,
-    "options": "Case Type",
-    "wildcard_filter": 0
-   },
-   {
-    "default": null,
-    "fieldname": "assigned_lawyer",
-    "fieldtype": "Link",
-    "label": "Assigned Lawyer",
-    "mandatory": 0,
-    "options": "Employee",
-    "wildcard_filter": 0
-   }
-  ],
-  "is_standard": "Yes",
-  "javascript": null,
-  "json": null,
-  "letter_head": null,
-  "modified": "2026-09-09 00:00:00",
-  "module": "Legal Management",
-  "name": "Case Status Summary",
-  "prepared_report": 0,
-  "query": null,
-  "ref_doctype": "Law Case",
-  "reference_report": null,
-  "report_name": "Case Status Summary",
-  "report_script": null,
-  "report_type": "Script Report",
-  "roles": [
-   {
-    "role": "System Manager"
-   },
-   {
-    "role": "Law Firm Partner"
-   },
-   {
-    "role": "Legal Admin"
    }
   ],
   "snapshot_report": 0,
@@ -5517,111 +5675,6 @@
    },
    {
     "role": "Lawyer"
-   }
-  ],
-  "snapshot_report": 0,
-  "timeout": 0
- },
- {
-  "add_total_row": 0,
-  "add_translate_data": 0,
-  "columns": [],
-  "disable_prepared_report_automation": 0,
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Report",
-  "doctype_to_sync": [],
-  "filters": [],
-  "is_standard": "Yes",
-  "javascript": null,
-  "json": null,
-  "letter_head": null,
-  "modified": "2026-09-16 17:52:23.027900",
-  "module": "Cheque",
-  "name": "Cheque Audit Log",
-  "prepared_report": 0,
-  "query": null,
-  "ref_doctype": "Cheque",
-  "reference_report": null,
-  "report_name": "Cheque Audit Log",
-  "report_script": null,
-  "report_type": "Script Report",
-  "roles": [
-   {
-    "role": "Accounts Manager"
-   },
-   {
-    "role": "System Manager"
-   }
-  ],
-  "snapshot_report": 0,
-  "timeout": 0
- },
- {
-  "add_total_row": 0,
-  "add_translate_data": 0,
-  "columns": [],
-  "disable_prepared_report_automation": 0,
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Report",
-  "doctype_to_sync": [],
-  "filters": [],
-  "is_standard": "Yes",
-  "javascript": null,
-  "json": null,
-  "letter_head": null,
-  "modified": "2026-09-16 17:52:23.135167",
-  "module": "Cheque",
-  "name": "Cheque Status Report",
-  "prepared_report": 0,
-  "query": null,
-  "ref_doctype": "Cheque",
-  "reference_report": null,
-  "report_name": "Cheque Status Report",
-  "report_script": null,
-  "report_type": "Script Report",
-  "roles": [
-   {
-    "role": "Accounts User"
-   },
-   {
-    "role": "Accounts Manager"
-   }
-  ],
-  "snapshot_report": 0,
-  "timeout": 0
- },
- {
-  "add_total_row": 0,
-  "add_translate_data": 0,
-  "columns": [],
-  "disable_prepared_report_automation": 0,
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Report",
-  "doctype_to_sync": [],
-  "filters": [],
-  "is_standard": "Yes",
-  "javascript": null,
-  "json": null,
-  "letter_head": null,
-  "modified": "2026-09-16 17:52:23.203124",
-  "module": "Cheque",
-  "name": "Cheque Aging Report",
-  "prepared_report": 0,
-  "query": null,
-  "ref_doctype": "Cheque",
-  "reference_report": null,
-  "report_name": "Cheque Aging Report",
-  "report_script": null,
-  "report_type": "Script Report",
-  "roles": [
-   {
-    "role": "Accounts User"
-   },
-   {
-    "role": "Accounts Manager"
    }
   ],
   "snapshot_report": 0,
@@ -6409,164 +6462,6 @@
   "disabled": 0,
   "docstatus": 0,
   "doctype": "Report",
-  "doctype_to_sync": [],
-  "filters": [],
-  "is_standard": "Yes",
-  "javascript": null,
-  "json": null,
-  "letter_head": null,
-  "modified": "2018-06-01 09:39:39.604944",
-  "module": "Selling",
-  "name": "Address And Contacts",
-  "prepared_report": 0,
-  "query": null,
-  "ref_doctype": "Address",
-  "reference_report": null,
-  "report_name": "Address And Contacts",
-  "report_script": null,
-  "report_type": "Script Report",
-  "roles": [
-   {
-    "role": "Sales User"
-   },
-   {
-    "role": "Purchase User"
-   },
-   {
-    "role": "Maintenance User"
-   },
-   {
-    "role": "Accounts User"
-   }
-  ],
-  "snapshot_report": 0,
-  "timeout": 0
- },
- {
-  "add_total_row": 0,
-  "add_translate_data": 0,
-  "columns": [],
-  "disable_prepared_report_automation": 0,
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Report",
-  "doctype_to_sync": [],
-  "filters": [],
-  "is_standard": "Yes",
-  "javascript": null,
-  "json": null,
-  "letter_head": null,
-  "modified": "2019-04-25 22:20:59.033199",
-  "module": "Selling",
-  "name": "Territory Target Variance Based On Item Group",
-  "prepared_report": 0,
-  "query": null,
-  "ref_doctype": "Sales Order",
-  "reference_report": null,
-  "report_name": "Territory Target Variance Based On Item Group",
-  "report_script": null,
-  "report_type": "Script Report",
-  "roles": [
-   {
-    "role": "Sales User"
-   },
-   {
-    "role": "Sales Manager"
-   },
-   {
-    "role": "Maintenance User"
-   },
-   {
-    "role": "Accounts User"
-   },
-   {
-    "role": "Stock User"
-   }
-  ],
-  "snapshot_report": 0,
-  "timeout": 0
- },
- {
-  "add_total_row": 0,
-  "add_translate_data": 0,
-  "columns": [],
-  "disable_prepared_report_automation": 0,
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Report",
-  "doctype_to_sync": [],
-  "filters": [],
-  "is_standard": "Yes",
-  "javascript": null,
-  "json": "{}",
-  "letter_head": null,
-  "modified": "2021-04-20 13:33:19.015829",
-  "module": "Stock",
-  "name": "Serial No Ledger",
-  "prepared_report": 0,
-  "query": null,
-  "ref_doctype": "Stock Ledger Entry",
-  "reference_report": null,
-  "report_name": "Serial No Ledger",
-  "report_script": null,
-  "report_type": "Script Report",
-  "roles": [
-   {
-    "role": "Stock User"
-   },
-   {
-    "role": "Purchase User"
-   },
-   {
-    "role": "Sales User"
-   }
-  ],
-  "snapshot_report": 0,
-  "timeout": 0
- },
- {
-  "add_total_row": 0,
-  "add_translate_data": 0,
-  "columns": [],
-  "disable_prepared_report_automation": 0,
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Report",
-  "doctype_to_sync": [],
-  "filters": [],
-  "is_standard": "Yes",
-  "javascript": null,
-  "json": "{}",
-  "letter_head": null,
-  "modified": "2022-12-06 14:16:55.969214",
-  "module": "Stock",
-  "name": "Warehouse Wise Stock Balance",
-  "prepared_report": 0,
-  "query": null,
-  "ref_doctype": "Stock Ledger Entry",
-  "reference_report": null,
-  "report_name": "Warehouse Wise Stock Balance",
-  "report_script": null,
-  "report_type": "Script Report",
-  "roles": [
-   {
-    "role": "Stock User"
-   },
-   {
-    "role": "Accounts Manager"
-   }
-  ],
-  "snapshot_report": 0,
-  "timeout": 0
- },
- {
-  "add_total_row": 0,
-  "add_translate_data": 0,
-  "columns": [],
-  "disable_prepared_report_automation": 0,
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Report",
   "doctype_to_sync": [
    {
     "doc_type": "GL Entry"
@@ -6596,6 +6491,56 @@
    },
    {
     "role": "Auditor"
+   }
+  ],
+  "snapshot_report": 0,
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disable_prepared_report_automation": 0,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "doctype_to_sync": [],
+  "filters": [],
+  "is_standard": "Yes",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
+  "modified": "2017-02-24 20:12:08.631210",
+  "module": "Selling",
+  "name": "Customer Credit Balance",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Customer",
+  "reference_report": null,
+  "report_name": "Customer Credit Balance",
+  "report_script": null,
+  "report_type": "Script Report",
+  "roles": [
+   {
+    "role": "Sales User"
+   },
+   {
+    "role": "Sales Manager"
+   },
+   {
+    "role": "Sales Master Manager"
+   },
+   {
+    "role": "Stock User"
+   },
+   {
+    "role": "Stock Manager"
+   },
+   {
+    "role": "Accounts User"
+   },
+   {
+    "role": "Accounts Manager"
    }
   ],
   "snapshot_report": 0,
@@ -7246,14 +7191,14 @@
   "javascript": null,
   "json": "{\"add_total_row\": 0, \"sort_by\": \"Serial No.modified\", \"sort_order\": \"desc\", \"sort_by_next\": null, \"filters\": [[\"Serial No\", \"warehouse\", \"=\", \"\"]], \"sort_order_next\": \"desc\", \"columns\": [[\"name\", \"Serial No\"], [\"item_code\", \"Serial No\"], [\"amc_expiry_date\", \"Serial No\"], [\"maintenance_status\", \"Serial No\"],[\"item_name\", \"Serial No\"], [\"description\", \"Serial No\"], [\"item_group\", \"Serial No\"], [\"brand\", \"Serial No\"]]}",
   "letter_head": null,
-  "modified": "2025-04-24 13:07:23.451182",
+  "modified": "2024-09-26 13:07:23.451182",
   "module": "Stock",
-  "name": "Serial No Warranty Expiry",
+  "name": "Serial No Service Contract Expiry",
   "prepared_report": 0,
   "query": null,
   "ref_doctype": "Serial No",
   "reference_report": null,
-  "report_name": "Serial No Warranty Expiry",
+  "report_name": "Serial No Service Contract Expiry",
   "report_script": null,
   "report_type": "Report Builder",
   "roles": [
@@ -7284,14 +7229,14 @@
   "javascript": null,
   "json": "{\"add_total_row\": 0, \"sort_by\": \"Serial No.modified\", \"sort_order\": \"desc\", \"sort_by_next\": null, \"filters\": [[\"Serial No\", \"warehouse\", \"=\", \"\"]], \"sort_order_next\": \"desc\", \"columns\": [[\"name\", \"Serial No\"], [\"item_code\", \"Serial No\"], [\"amc_expiry_date\", \"Serial No\"], [\"maintenance_status\", \"Serial No\"],[\"item_name\", \"Serial No\"], [\"description\", \"Serial No\"], [\"item_group\", \"Serial No\"], [\"brand\", \"Serial No\"]]}",
   "letter_head": null,
-  "modified": "2024-09-26 13:07:23.451182",
+  "modified": "2025-04-24 13:07:23.451182",
   "module": "Stock",
-  "name": "Serial No Service Contract Expiry",
+  "name": "Serial No Warranty Expiry",
   "prepared_report": 0,
   "query": null,
   "ref_doctype": "Serial No",
   "reference_report": null,
-  "report_name": "Serial No Service Contract Expiry",
+  "report_name": "Serial No Warranty Expiry",
   "report_script": null,
   "report_type": "Report Builder",
   "roles": [
@@ -8373,6 +8318,50 @@
   "javascript": null,
   "json": null,
   "letter_head": null,
+  "modified": "2025-12-30 14:51:02.061226",
+  "module": "Accounts",
+  "name": "Budget Variance Report",
+  "prepared_report": 0,
+  "query": null,
+  "ref_doctype": "Cost Center",
+  "reference_report": null,
+  "report_name": "Budget Variance Report",
+  "report_script": null,
+  "report_type": "Script Report",
+  "roles": [
+   {
+    "role": "Accounts Manager"
+   },
+   {
+    "role": "Auditor"
+   },
+   {
+    "role": "Accounts User"
+   },
+   {
+    "role": "Sales User"
+   },
+   {
+    "role": "Purchase User"
+   }
+  ],
+  "snapshot_report": 0,
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disable_prepared_report_automation": 0,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "doctype_to_sync": [],
+  "filters": [],
+  "is_standard": "Yes",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
   "modified": "2017-02-24 20:09:56.200184",
   "module": "Selling",
   "name": "Available Stock for Packing Items",
@@ -9123,56 +9112,6 @@
   "javascript": null,
   "json": null,
   "letter_head": null,
-  "modified": "2017-02-24 20:12:08.631210",
-  "module": "Selling",
-  "name": "Customer Credit Balance",
-  "prepared_report": 0,
-  "query": null,
-  "ref_doctype": "Customer",
-  "reference_report": null,
-  "report_name": "Customer Credit Balance",
-  "report_script": null,
-  "report_type": "Script Report",
-  "roles": [
-   {
-    "role": "Sales User"
-   },
-   {
-    "role": "Sales Manager"
-   },
-   {
-    "role": "Sales Master Manager"
-   },
-   {
-    "role": "Stock User"
-   },
-   {
-    "role": "Stock Manager"
-   },
-   {
-    "role": "Accounts User"
-   },
-   {
-    "role": "Accounts Manager"
-   }
-  ],
-  "snapshot_report": 0,
-  "timeout": 0
- },
- {
-  "add_total_row": 0,
-  "add_translate_data": 0,
-  "columns": [],
-  "disable_prepared_report_automation": 0,
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Report",
-  "doctype_to_sync": [],
-  "filters": [],
-  "is_standard": "Yes",
-  "javascript": null,
-  "json": null,
-  "letter_head": null,
   "modified": "2026-05-22 14:35:34.353508",
   "module": "Accounts",
   "name": "Cash Flow",
@@ -9271,50 +9210,6 @@
    },
    {
     "role": "Auditor"
-   }
-  ],
-  "snapshot_report": 0,
-  "timeout": 0
- },
- {
-  "add_total_row": 0,
-  "add_translate_data": 0,
-  "columns": [],
-  "disable_prepared_report_automation": 0,
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Report",
-  "doctype_to_sync": [],
-  "filters": [],
-  "is_standard": "Yes",
-  "javascript": null,
-  "json": null,
-  "letter_head": null,
-  "modified": "2025-12-30 14:51:02.061226",
-  "module": "Accounts",
-  "name": "Budget Variance Report",
-  "prepared_report": 0,
-  "query": null,
-  "ref_doctype": "Cost Center",
-  "reference_report": null,
-  "report_name": "Budget Variance Report",
-  "report_script": null,
-  "report_type": "Script Report",
-  "roles": [
-   {
-    "role": "Accounts Manager"
-   },
-   {
-    "role": "Auditor"
-   },
-   {
-    "role": "Accounts User"
-   },
-   {
-    "role": "Sales User"
-   },
-   {
-    "role": "Purchase User"
    }
   ],
   "snapshot_report": 0,

@@ -24,16 +24,7 @@ fixtures = [
         ]
     ]]},
 
-    # ─── Customize Form (field-level customizations) ────────────────────────
-    {"dt": "Customize Form", "filters": [[
-        "name", "in", [
-            "Sales Invoice", "Sales Order", "Purchase Invoice", "Purchase Order",
-            "Payment Entry", "Customer", "Supplier", "Item", "Employee",
-            "Salary Slip", "Journal Entry", "Delivery Note", "Purchase Receipt"
-        ]
-    ]]},
-
-    # ─── Client Scripts ───────────────────────────────────────────────────────
+# ─── Client Scripts ───────────────────────────────────────────────────────
     "Client Script",
 
     # ─── Server Scripts ───────────────────────────────────────────────────────
@@ -62,19 +53,30 @@ fixtures = [
     # ─── Reports ──────────────────────────────────────────────────────────────
     "Report",
 
-    # ─── Workspaces & Sidebar ─────────────────────────────────────────────────
-    "Workspace",
-    {"dt": "Workspace Sidebar", "filters": [[
-        "name", "in", [
-            'Stock', 'Buying', 'Selling', 'Financial Reports', 'Expenses',
-            'User Logs', 'Legal Management', 'Organization', 'Accounts Setup',
-            'Payments', 'Subcontracting', 'ERPNext Settings', 'Home',
-            'Integrations', 'Tax & Benefits', 'Shift & Attendance', 'Payroll',
-            'Recruitment', 'HR Setup', 'Taxes', 'Banking', 'Budget',
-            'Share Management', 'Subscription', 'Automation', 'Manufacturing',
-            'My Workspaces', 'Printing', 'Data', 'Website', 'Users', 'System',
-            'Support', 'Quality', 'Projects', 'Performance', 'Leaves',
-            'Tenure', 'Email', 'CRM', 'Build', 'Assets', 'Invoicing'
-        ]
-    ]]},
+    # ─── Workspaces ───────────────────────────────────────────────────────────
+    {"dt": "Workspace", "filters": [["module", "=", "Red App"]]},
+    {"dt": "Workspace Sidebar", "filters": [["module", "=", "Red App"]]},
+
 ]
+
+
+doc_events = {
+    "Notification Log": {
+        "after_insert": "red_app.fcm.on_notification_log_inserted"
+    },
+    "Sales Order": {
+        "validate": "red_app.sales_team.ensure_sales_team"
+    },
+    "Sales Invoice": {
+        "validate": "red_app.sales_team.ensure_sales_team"
+    },
+    "Issue": {
+        "on_update": "red_app.issue_notifications.notify_issue_updated"
+    },
+    "Comment": {
+        "after_insert": "red_app.issue_notifications.notify_issue_comment"
+    },
+    "File": {
+        "after_insert": "red_app.issue_notifications.notify_issue_attachment"
+    },
+}

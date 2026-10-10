@@ -50,6 +50,8 @@
   {
    "fieldname": "notes",
    "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "\u0645\u0644\u0627\u062d\u0638\u0627\u062a"
   },
   {
@@ -73,7 +75,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-09-17 22:29:20.016162",
+ "modified": "2026-09-29 15:23:03.467728",
  "modified_by": "Administrator",
  "module": "Red App",
  "name": "Customer Visit",

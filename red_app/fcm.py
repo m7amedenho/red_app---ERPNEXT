@@ -83,7 +83,7 @@ def on_notification_log_inserted(doc, method=None):
         if doc.type == "Mention":
             sender_name = frappe.db.get_value("User", doc.from_user, "full_name") or doc.from_user
             doc_label = doc.document_type or "المستند"
-            clean_title = f"أشار إليك {sender_name} في {doc_label}"
+            clean_title = f"لقد أشار إليك {sender_name}"
 
         send_notification(
             user=user,

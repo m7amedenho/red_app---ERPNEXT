@@ -1,0 +1,36 @@
+{
+ "app": "red_app",
+ "bg_color": "gray",
+ "creation": "2026-09-21 15:39:51.962577",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_image": "/private/files/icon-512.png",
+ "icon_type": "Link",
+ "idx": 0,
+ "label": "Sales Representative Management",
+ "link_to": "\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0645\u0646\u0627\u062f\u064a\u0628",
+ "link_type": "Workspace Sidebar",
+ "logo_url": "/private/files/icon-512.png",
+ "modified": "2026-09-21 16:15:00.834614",
+ "modified_by": "Administrator",
+ "name": "Sales Representative Management",
+ "owner": "Administrator",
+ "restrict_removal": 0,
+ "roles": [
+  {
+   "role": "WF - Accounts Manager"
+  },
+  {
+   "role": "WF - General Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Dashboard Manager"
+  },
+  {}
+ ],
+ "standard": 1
+}

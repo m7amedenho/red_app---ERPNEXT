@@ -1,6 +1,116 @@
 import frappe
 from frappe.utils import flt
 
+
+@frappe.whitelist()
+def get_customer_credit_status(customer, company=None):
+    """Stable dotted-path API kept compatible with the Server Script route.
+
+    Return both the names used by older clients and the concise names used
+    by the Flutter app.  The calculation is server-side and therefore is
+    not truncated to an arbitrary number of GL Entry rows.
+    """
+    from erpnext.accounts.utils import get_balance_on
+    from erpnext.selling.doctype.customer.customer import get_credit_limit
+
+    if not frappe.db.exists("Customer", customer):
+        frappe.throw("Customer does not exist", frappe.DoesNotExistError)
+    company = (
+        company
+        or frappe.defaults.get_user_default("Company")
+        or frappe.db.get_single_value("Global Defaults", "default_company")
+    )
+    if not company:
+        frappe.throw("Company is required", frappe.ValidationError)
+
+    credit_limit = flt(get_credit_limit(customer, company))
+    outstanding = flt(
+        get_balance_on(
+            party_type="Customer",
+            party=customer,
+            company=company,
+        )
+    )
+    available = credit_limit - outstanding if credit_limit > 0 else 0.0
+    return {
+        "customer": customer,
+        "company": company,
+        "credit_limit": credit_limit,
+        "outstanding": outstanding,
+        "available": available,
+        "outstanding_amount": outstanding,
+        "remaining_credit": available,
+    }
+
+
+@frappe.whitelist()
+def get_document_activity(doctype, name):
+    """Compact, permission-checked audit timeline for mobile managers."""
+    doc = frappe.get_doc(doctype, name)
+    doc.check_permission("read")
+    events = [
+        {
+            "type": "created",
+            "actor": doc.owner,
+            "timestamp": doc.creation,
+            "label": "تم إنشاء المستند",
+        }
+    ]
+    for version in frappe.get_all(
+        "Version",
+        filters={"ref_doctype": doctype, "docname": name},
+        fields=["owner", "creation", "data"],
+        order_by="creation asc",
+        limit_page_length=100,
+    ):
+        label = "تم تعديل المستند"
+        try:
+            import json
+
+            data = json.loads(version.data or "{}")
+            changed = {row[0]: row[2] for row in data.get("changed", []) if len(row) > 2}
+            if "workflow_state" in changed:
+                label = f"تغيرت حالة الموافقة إلى {changed['workflow_state']}"
+            elif "docstatus" in changed and changed["docstatus"] == 1:
+                label = "تم ترحيل المستند"
+        except (TypeError, ValueError):
+            pass
+        events.append(
+            {
+                "type": "version",
+                "actor": version.owner,
+                "timestamp": version.creation,
+                "label": label,
+            }
+        )
+
+    if doctype in ("Sales Invoice", "Sales Order"):
+        payments = frappe.db.sql(
+            """
+            select pe.name, pe.owner, pe.creation, pe.docstatus,
+                   per.allocated_amount
+              from `tabPayment Entry Reference` per
+              join `tabPayment Entry` pe on pe.name = per.parent
+             where per.reference_doctype = %s and per.reference_name = %s
+             order by pe.creation asc
+            """,
+            (doctype, name),
+            as_dict=True,
+        )
+        for payment in payments:
+            status = "مرحّل" if payment.docstatus == 1 else "مسودة"
+            events.append(
+                {
+                    "type": "payment",
+                    "actor": payment.owner,
+                    "timestamp": payment.creation,
+                    "label": f"سند قبض {payment.name} ({status}) - {flt(payment.allocated_amount):.2f}",
+                    "reference_doctype": "Payment Entry",
+                    "reference_name": payment.name,
+                }
+            )
+    return sorted(events, key=lambda row: str(row.get("timestamp") or ""), reverse=True)
+
 @frappe.whitelist()
 def get_pending_transfers(sales_person):
     entries = frappe.get_all(
@@ -140,3 +250,45 @@ def get_completed_transfers(sales_person):
             fields=["item_code", "item_name", "qty", "uom", "transfer_qty"]
         )
     return entries
+
+
+@frappe.whitelist(allow_guest=True)
+def open_doc(doctype, name):
+    frappe.local.response.type = "html"
+    frappe.local.response.filecontent = f"""
+    <!DOCTYPE html>
+    <html lang="ar" dir="rtl">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>جاري تحويلك...</title>
+        <script>
+            var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            var webUrl = "https://nahda.alexasfor.com/desk#Form/" + encodeURIComponent("{doctype}") + "/" + encodeURIComponent("{name}");
+            
+            if (isMobile) {{
+                // محاولة فتح التطبيق (إذا كان مبرمجاً لاستقبال redapp://)
+                var appUrl = "redapp://open?doctype=" + encodeURIComponent("{doctype}") + "&name=" + encodeURIComponent("{name}");
+                window.location.href = appUrl;
+                
+                // تحويل للموقع لو التطبيق مش موجود بعد ثانيتين
+                setTimeout(function() {{
+                    window.location.href = webUrl;
+                }}, 2500);
+            }} else {{
+                window.location.href = webUrl;
+            }}
+        </script>
+        <style>
+            body {{ font-family: Tahoma, sans-serif; text-align: center; padding-top: 50px; background: #f4f7f6; color: #333; }}
+            .loader {{ border: 4px solid #f3f3f3; border-top: 4px solid #ffc107; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 20px auto; }}
+            @keyframes spin {{ 0% {{ transform: rotate(0deg); }} 100% {{ transform: rotate(360deg); }} }}
+        </style>
+    </head>
+    <body>
+        <h2>جاري تحويلك...</h2>
+        <div class="loader"></div>
+        <p>إذا لم يفتح التطبيق تلقائياً، سيتم تحويلك لنسخة المتصفح.</p>
+    </body>
+    </html>
+    """

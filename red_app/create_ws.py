@@ -1,58 +1,85 @@
-def run():
-    
-    import frappe
-    import json
-    
-    def setup_workspace():
-        name = "المندوبين"
-        if frappe.db.exists("Workspace", name):
-            doc = frappe.get_doc("Workspace", name)
+
+import frappe
+import json
+
+def execute():
+    try:
+        ws_name = "إدارة المناديب"
+        
+        if frappe.db.exists("Workspace", ws_name):
+            doc = frappe.get_doc("Workspace", ws_name)
+            doc.links = []
+            doc.shortcuts = []
         else:
             doc = frappe.new_doc("Workspace")
-            doc.name = name
-            doc.title = name
-            doc.is_standard = 0
-            doc.public = 1
-    
-        doc.content = json.dumps([
-            {"id":"head_1", "type":"header", "data":{"text": "العمليات", "col": 12}},
-            {"id":"card_1", "type":"shortcut", "data":{"shortcut_name": "Treasury", "col": 4}},
-            {"id":"card_2", "type":"shortcut", "data":{"shortcut_name": "Customer Visit", "col": 4}},
-            {"id":"head_2", "type":"header", "data":{"text": "التقارير", "col": 12}}
-        ])
+            doc.name = ws_name
+            
+        doc.title = ws_name
+        doc.label = ws_name
+        doc.module = "Red App"
+        doc.is_standard = 0
+        doc.public = 1
+        doc.icon = "users"
         
-        doc.links = []
+        # Add Shortcuts
+        doc.append("shortcuts", {
+            "type": "DocType",
+            "link_to": "Quotation",
+            "label": "عروض الأسعار",
+            "format": "Standard",
+            "color": "Grey"
+        })
+        
+        doc.append("shortcuts", {
+            "type": "DocType",
+            "link_to": "Sales Person",
+            "label": "تسجيل مندوب",
+            "format": "Standard",
+            "color": "Grey"
+        })
+        
+        # Add Links (Card and Reports)
         doc.append("links", {
-            "label": "العمليات",
             "type": "Card Break",
-        })
-        doc.append("links", {
-            "label": "الخزينة",
-            "type": "Link",
-            "link_type": "DocType",
-            "link_to": "Treasury"
-        })
-        doc.append("links", {
-            "label": "Customer Visit",
-            "type": "Link",
-            "link_type": "DocType",
-            "link_to": "Customer Visit"
-        })
-        doc.append("links", {
             "label": "التقارير",
-            "type": "Card Break",
+            "hidden": 0
         })
-        # Add a generic report under reports so it's not empty
-        doc.append("links", {
-            "label": "مبيعات المناديب",
-            "type": "Link",
-            "link_type": "Report",
-            "link_to": "Sales Person-wise Transaction Summary"
-        })
+        
+        reports = [
+            "تقرير مصروفات السيارات",
+            "تقرير مصروفات المندوبين",
+            "تقرير عمولة المناديب على المبيعات النقدية",
+            "تقرير أداء المناديب",
+            "مديونية مندوب",
+            "ربحية مندوب"
+        ]
+        
+        for r in reports:
+            doc.append("links", {
+                "type": "Link",
+                "link_type": "Report",
+                "link_to": r,
+                "label": r,
+                "is_query_report": 1
+            })
+            
+        # JSON content
+        content = [
+            {"id":"header_q","type":"header","data":{"text":"<span class=\"h4\"><b>الوصول السريع</b></span>","col":12}},
+            {"id":"short_q1","type":"shortcut","data":{"shortcut_name":"عروض الأسعار","col":4}},
+            {"id":"short_q2","type":"shortcut","data":{"shortcut_name":"تسجيل مندوب","col":4}},
+            {"id":"header_r","type":"header","data":{"text":"<span class=\"h4\"><b>تقارير المندوبين</b></span>","col":12}},
+            {"id":"card_r","type":"card","data":{"card_name":"التقارير","col":4}}
+        ]
+        doc.content = json.dumps(content)
         
         doc.save(ignore_permissions=True)
         frappe.db.commit()
-        print("Workspace created.")
-    
-    setup_workspace()
-    
+        
+        print("===WORKSPACE_CREATED===")
+        
+    except Exception as e:
+        import traceback
+        print("===ERROR_START===")
+        print(traceback.format_exc())
+        print("===ERROR_END===")
