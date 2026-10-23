@@ -80,3 +80,9 @@ doc_events = {
         "after_insert": "red_app.issue_notifications.notify_issue_attachment"
     },
 }
+
+doc_events.update({
+    "Stock Entry": {"on_submit": "red_app.mobile_notifications.on_stock_submitted"},
+})
+permission_query_conditions = {"Expense Claim": "red_app.mobile_permissions.expense_query"}
+has_permission = {"Expense Claim": "red_app.mobile_permissions.expense_permission"}
