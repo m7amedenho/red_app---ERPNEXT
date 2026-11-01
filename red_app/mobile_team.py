@@ -130,3 +130,37 @@ def stock_totals(item_code, warehouses):
     incoming, outgoing = quantity(">"), -quantity("<")
     return {"incoming": incoming, "outgoing": outgoing, "net": incoming-outgoing,
             "uom": frappe.db.get_value("Item", item_code, "stock_uom")}
+
+
+@frappe.whitelist()
+def stock_balance():
+    """Current positive stock in the signed-in rep's team warehouses."""
+    user = frappe.session.user
+    if user == "Guest":
+        frappe.throw("Login required", frappe.PermissionError)
+    names = set(frappe.get_all("Sales Person", filters={"custom_user": user, "enabled": 1}, pluck="name"))
+    roles = set(frappe.get_roles(user))
+    if roles.intersection({"WF - Region Manager", "Region Manager", "WF - General Manager", "System Manager"}):
+        _, reps = team_scope(user)
+        names.update(rep.name for rep in reps)
+    warehouses = set()
+    for name in names:
+        row = frappe.db.get_value("Sales Person", name,
+            ["custom_car_warehouse", "custom_transit_warehouse"])
+        if row:
+            warehouses.update(value for value in row if value)
+    if not warehouses:
+        return []
+    bins = frappe.get_all("Bin", filters={"warehouse": ["in", sorted(warehouses)],
+        "actual_qty": [">", 0]}, fields=["item_code", "warehouse", "actual_qty"],
+        order_by="warehouse asc, item_code asc", limit_page_length=2000)
+    codes = sorted({row.item_code for row in bins})
+    items = {row.name: row for row in frappe.get_all("Item", filters={"name": ["in", codes]},
+        fields=["name", "item_name", "stock_uom", "has_batch_no", "has_serial_no"],
+        limit_page_length=len(codes))} if codes else {}
+    return [{"item_code": row.item_code, "item_name": items[row.item_code].item_name,
+             "warehouse": row.warehouse, "qty": flt(row.actual_qty),
+             "uom": items[row.item_code].stock_uom,
+             "has_batch_no": bool(items[row.item_code].has_batch_no),
+             "has_serial_no": bool(items[row.item_code].has_serial_no)}
+            for row in bins if row.item_code in items]

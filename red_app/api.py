@@ -425,3 +425,35 @@ def open_doc(doctype, name):
     </body>
     </html>
     """
+@frappe.whitelist()
+def get_item_tracking(doctype, docname):
+    """Batch, serial and expiry details for a document the user may read."""
+    allowed = {"Sales Invoice", "Sales Order", "Material Request", "Stock Entry",
+               "Delivery Note", "Purchase Receipt"}
+    if doctype not in allowed:
+        frappe.throw("Unsupported document", frappe.PermissionError)
+    doc = frappe.get_doc(doctype, docname)
+    doc.check_permission("read")
+    result = {}
+    for item in doc.get("items") or []:
+        batches = set()
+        serials = set()
+        if item.get("batch_no"):
+            batches.add(item.batch_no)
+        if item.get("serial_no"):
+            serials.update(item.serial_no.splitlines())
+        bundle = item.get("serial_and_batch_bundle")
+        if bundle:
+            for entry in frappe.get_all("Serial and Batch Entry",
+                    filters={"parent": bundle}, fields=["batch_no", "serial_no"]):
+                if entry.batch_no:
+                    batches.add(entry.batch_no)
+                if entry.serial_no:
+                    serials.add(entry.serial_no)
+        result[item.name] = {
+            "batches": [{"batch_no": name,
+                         "expiry_date": str(frappe.db.get_value("Batch", name, "expiry_date") or "")}
+                        for name in sorted(batches)],
+            "serials": sorted(serials),
+        }
+    return result

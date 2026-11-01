@@ -65,10 +65,23 @@ doc_events = {
         "after_insert": "red_app.fcm.on_notification_log_inserted"
     },
     "Sales Order": {
-        "validate": "red_app.sales_team.ensure_sales_team"
+        "validate": "red_app.sales_team.ensure_sales_team",
+        "on_update": "red_app.mobile_notifications.on_document_updated",
+        "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
     },
     "Sales Invoice": {
-        "validate": "red_app.sales_team.ensure_sales_team"
+        "validate": "red_app.sales_team.ensure_sales_team",
+        "on_update": "red_app.mobile_notifications.on_document_updated",
+        "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
+    },
+    "Customer": {
+        "after_insert": "red_app.customer_workflow.after_insert",
+        "validate": "red_app.customer_workflow.sync_disabled",
+        "on_update": "red_app.mobile_notifications.on_document_updated",
+    },
+    "Material Request": {
+        "on_update": "red_app.mobile_notifications.on_document_updated",
+        "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
     },
     "Issue": {
         "on_update": "red_app.issue_notifications.notify_issue_updated"
@@ -86,3 +99,4 @@ doc_events.update({
 })
 permission_query_conditions = {"Expense Claim": "red_app.mobile_permissions.expense_query"}
 has_permission = {"Expense Claim": "red_app.mobile_permissions.expense_permission"}
+after_migrate = "red_app.customer_workflow.after_migrate"

@@ -52,6 +52,12 @@ def send_notification(user, title, body, doctype=None, docname=None, create_noti
 def on_notification_log_inserted(doc, method=None):
     if not doc.for_user or doc.for_user in ("Guest", "Administrator") or doc.from_user == doc.for_user:
         return
+    # Frappe's workflow engine and legacy scripts may also create logs for
+    # every intermediate action. Mobile workflow delivery uses one scoped log
+    # per recipient, marked with custom_delivery_key by mobile_notifications.
+    if doc.document_type in {"Sales Order", "Sales Invoice", "Customer", "Material Request"}:
+        if not doc.get("custom_delivery_key"):
+            return
     frappe.enqueue("red_app.fcm.deliver_log", notification_name=doc.name,
                    enqueue_after_commit=True, job_id="push-" + doc.name, deduplicate=True)
 

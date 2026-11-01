@@ -32,18 +32,11 @@ def deliver_email(recipient, subject, message, doctype, docname, event_id):
     user = frappe.db.get_value("User", {"email": recipient, "enabled": 1}, "name")
     if not user and frappe.db.exists("User", recipient):
         return  # Never send mail for a disabled ERP user.
-    if user:
-        if frappe.db.exists("Notification Log", {"custom_delivery_key": event_id}):
-            return
-        frappe.get_doc({"doctype": "Notification Log", "subject": subject,
-            "email_content": message, "type": "Alert", "for_user": user,
-            "document_type": doctype, "document_name": docname,
-            "custom_delivery_key": event_id}).insert(ignore_permissions=True)
     # This job runs only after the source transaction committed. Native Email Queue
     # retains rejected recipients without failing the business document save.
     try:
         frappe.sendmail(recipients=[recipient], subject=subject, message=message,
-            reference_doctype=doctype, reference_name=docname, now=True)
+            reference_doctype=doctype, reference_name=docname, now=False)
     except Exception as exc:
         frappe.log_error(title="Workflow email failed", message=f"{event_id}: {type(exc).__name__}")
 
@@ -67,6 +60,17 @@ def manager_users(owner):
     return list(set(users))
 
 
+def _user_in_company(user, company):
+    if not company:
+        return True
+    employee_company = frappe.db.get_value("Employee", {"user_id": user}, "company")
+    if employee_company:
+        return employee_company == company
+    allowed = frappe.get_all("User Permission", filters={"user": user, "allow": "Company"},
+        pluck="for_value")
+    return not allowed or company in allowed
+
+
 def on_document_updated(doc, method=None):
     if not frappe.conf.get("redline_delivery_v2"):
         return
@@ -76,14 +80,29 @@ def on_document_updated(doc, method=None):
         return
     recipients = []
     if state == "في انتظار مدير المنطقة":
-        recipients = manager_users(doc.owner)
+        if doc.doctype == "Customer" and "WF - Region Manager" in frappe.get_roles(doc.owner):
+            recipients = [doc.owner]
+        else:
+            recipients = manager_users(doc.owner)
     elif state in ("في انتظار الحسابات", "في انتظار المدير العام"):
         role = "WF - Accounts Manager" if state == "في انتظار الحسابات" else "WF - General Manager"
         recipients = frappe.get_all("Has Role", filters={"parenttype": "User", "role": role}, pluck="parent")
         if doc.get("company"):
-            recipients = [u for u in recipients if frappe.db.get_value("Employee", {"user_id": u}, "company") == doc.company]
-    elif state in ("مطلوب تعديل", "مرفوض", "معتمد نهائيا"):
+            recipients = [u for u in recipients if _user_in_company(u, doc.company)]
+        # Approval by the preceding stage matters to the representative too.
+        if doc.owner not in recipients:
+            recipients.append(doc.owner)
+    elif state in ("مطلوب تعديل", "مرفوض", "معتمد نهائيا", "معتمد (مكتب)",
+                   "في انتظار أمين المخزن", "تم النقل"):
         recipients = [doc.owner]
+        if state == "مرفوض":
+            recipients.extend(manager_users(doc.owner))
+            if old and old.get("workflow_state") == "في انتظار المدير العام":
+                accounts = frappe.get_all("Has Role", filters={"parenttype": "User",
+                    "role": "WF - Accounts Manager"}, pluck="parent")
+                if doc.get("company"):
+                    accounts = [user for user in accounts if _user_in_company(user, doc.company)]
+                recipients.extend(accounts)
     schedule(doc, recipients, f"{doc.doctype} {doc.name}: {state}")
 
 
@@ -111,21 +130,18 @@ def deliver(users, subject, doctype, docname, event_id):
     for user in users:
         if not frappe.db.get_value("User", user, "enabled"):
             continue
-        email = frappe.db.get_value("User", user, "email")
         key = hashlib.sha256(f"{event_id}:{user}".encode()).hexdigest()
         if frappe.db.exists("Notification Log", {"custom_delivery_key": key}):
             continue
-        log = frappe.get_doc({"doctype": "Notification Log", "subject": subject,
+        frappe.get_doc({"doctype": "Notification Log", "subject": subject,
             "email_content": body, "type": "Alert", "for_user": user,
             "document_type": doctype, "document_name": docname,
             "custom_delivery_key": key}).insert(ignore_permissions=True)
-        if email:
-            # Runs after business commit in a worker. SMTP failures remain in Email Queue.
-            try:
+        if doctype == "Stock Entry":
+            email = frappe.db.get_value("User", user, "email")
+            if email:
                 frappe.sendmail(recipients=[email], subject=subject, message=body,
-                    reference_doctype=doctype, reference_name=docname, now=True)
-            except Exception as exc:
-                frappe.log_error(title="Workflow email failed", message=f"{log.name}: {type(exc).__name__}")
+                    reference_doctype=doctype, reference_name=docname, now=False)
 
 
 def install():
