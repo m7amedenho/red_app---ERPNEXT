@@ -18,7 +18,7 @@ def creator_level(user):
     Office, accounts, general-management and all other users intentionally
     return ``None``.
     """
-    if not user or user == "Guest":
+    if not user or user == "Guest" or "office" in user.lower():
         return None
     roles = set(frappe.get_roles(user))
     # Accounts and company managers must never start their own documents in
