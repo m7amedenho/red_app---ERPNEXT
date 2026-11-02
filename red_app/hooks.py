@@ -59,6 +59,10 @@ fixtures = [
 
 ]
 
+doctype_list_js = {
+    "Customer": "public/js/customer_list.js",
+}
+
 
 doc_events = {
     "Notification Log": {
