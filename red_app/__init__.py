@@ -8,13 +8,28 @@ from frappe.model.meta import Meta
 original_meta_get_workflow = Meta.get_workflow
 
 def custom_meta_get_workflow(self):
-    # Only bypass for specific doctypes
-    if self.name in ["Sales Invoice", "Customer"]:
+    # Workflow actions are only for users who can actually participate in an
+    # approval step. Office users otherwise get blocked on draft documents:
+    # the workflow replaces normal Save/Submit controls but offers them no
+    # permitted transition.
+    workflow_doctypes = {
+        "Customer",
+        "Sales Invoice",
+        "Sales Order",
+        "Material Request",
+    }
+    if self.name in workflow_doctypes:
         if frappe.session and frappe.session.user:
-            # Check if user has Tower Office User role
             try:
                 roles = frappe.get_roles(frappe.session.user)
-                if "Tower Office User" in roles:
+                workflow_roles = {
+                    "WF - Sales Rep",
+                    "Field Sales Rep",
+                    "WF - Region Manager",
+                    "WF - Accounts Manager",
+                    "WF - General Manager",
+                }
+                if not workflow_roles.intersection(roles):
                     return None
             except Exception:
                 pass
