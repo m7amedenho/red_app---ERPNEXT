@@ -82,9 +82,16 @@ doc_events = {
     },
     "Customer": {
         "before_validate": "red_app.workflow_routing.route_document",
-        "after_insert": "red_app.customer_workflow.after_insert",
+        "after_insert": [
+            "red_app.customer_workflow.after_insert",
+            "red_app.office_customer_access.share_customer_with_offices",
+        ],
         "validate": "red_app.customer_workflow.sync_disabled",
         "on_update": "red_app.mobile_notifications.on_document_updated",
+    },
+    "User": {
+        "after_insert": "red_app.office_customer_access.share_existing_customers_with_offices",
+        "on_update": "red_app.office_customer_access.share_existing_customers_with_offices",
     },
     "Material Request": {
         "before_validate": "red_app.workflow_routing.route_document",

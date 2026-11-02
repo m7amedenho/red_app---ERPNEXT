@@ -129,8 +129,11 @@ def install():
 def after_migrate():
     from red_app.delivery_v3 import after_migrate as delivery_after_migrate
     from red_app.translation_fixes import after_migrate as translations_after_migrate
+    from red_app.office_customer_access import share_existing_customers_with_offices
+
     delivery_after_migrate()
     translations_after_migrate()
+    share_existing_customers_with_offices()
     if frappe.local.site in ("app.alexasfor.com", "nahda.alexasfor.com") and \
             not frappe.db.get_value("Workflow", WORKFLOW, "is_active"):
         return install()
