@@ -65,21 +65,25 @@ doc_events = {
         "after_insert": "red_app.fcm.on_notification_log_inserted"
     },
     "Sales Order": {
+        "before_validate": "red_app.workflow_routing.route_document",
         "validate": "red_app.sales_team.ensure_sales_team",
         "on_update": "red_app.mobile_notifications.on_document_updated",
         "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
     },
     "Sales Invoice": {
+        "before_validate": "red_app.workflow_routing.route_document",
         "validate": "red_app.sales_team.ensure_sales_team",
         "on_update": "red_app.mobile_notifications.on_document_updated",
         "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
     },
     "Customer": {
+        "before_validate": "red_app.workflow_routing.route_document",
         "after_insert": "red_app.customer_workflow.after_insert",
         "validate": "red_app.customer_workflow.sync_disabled",
         "on_update": "red_app.mobile_notifications.on_document_updated",
     },
     "Material Request": {
+        "before_validate": "red_app.workflow_routing.route_document",
         "on_update": "red_app.mobile_notifications.on_document_updated",
         "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
     },

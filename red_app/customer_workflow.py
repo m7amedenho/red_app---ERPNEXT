@@ -6,30 +6,38 @@ from datetime import datetime
 
 import frappe
 
+from red_app.workflow_routing import (
+    DRAFT,
+    REGION_PENDING,
+    creator_level,
+    is_new_document,
+    uses_custom_workflow,
+)
+
 
 WORKFLOW = "موافقات العملاء"
-REGION = "في انتظار مدير المنطقة"
+REGION = REGION_PENDING
 ACCOUNTS = "في انتظار الحسابات"
 APPROVED = "معتمد نهائيا"
 
 
 def initial_state(user):
-    roles = set(frappe.get_roles(user))
-    if "WF - General Manager" in roles:
-        return APPROVED
-    if "WF - Accounts Manager" in roles:
-        return ACCOUNTS
-    if roles.intersection({"WF - Region Manager", "Region Manager"}):
+    level = creator_level(user)
+    if level == "region_manager":
         return REGION
-    if roles.intersection({"WF - Sales Rep", "Field Sales Rep"}):
-        return "مسودة"
-    return APPROVED
+    if level == "sales_rep":
+        return DRAFT
+    return None
 
 
 def after_insert(doc, method=None):
     if not frappe.db.get_value("Workflow", WORKFLOW, "is_active"):
         return
     state = initial_state(doc.owner)
+    if state is None:
+        # Non-field users bypass the custom workflow before insert; leave
+        # their regular enabled customer untouched here.
+        return
     disabled = 0 if state == APPROVED else 1
     frappe.db.set_value("Customer", doc.name, {
         "workflow_state": state, "disabled": disabled,
@@ -40,6 +48,11 @@ def after_insert(doc, method=None):
 
 def sync_disabled(doc, method=None):
     if not frappe.db.get_value("Workflow", WORKFLOW, "is_active"):
+        return
+    if not uses_custom_workflow(doc):
+        return
+    if is_new_document(doc):
+        doc.workflow_state = initial_state(doc.owner)
         return
     state = doc.get("workflow_state")
     if not state:
