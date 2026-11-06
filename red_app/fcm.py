@@ -88,9 +88,19 @@ def _send(user, title, body, doctype=None, docname=None, event_id=None):
         data["event_id"] = event_id
     for token in tokens:
         try:
-            messaging.send(messaging.Message(token=token,
-                notification=messaging.Notification(title=str(title), body=str(body)), data=data,
-                android=messaging.AndroidConfig(notification=messaging.AndroidNotification(tag=event_id))), app=app)
+            message = messaging.Message(
+                token=token,
+                notification=messaging.Notification(title=str(title), body=str(body)),
+                data=data,
+                android=messaging.AndroidConfig(
+                    notification=messaging.AndroidNotification(
+                        tag=event_id,
+                        icon="ic_notification",
+                        channel_id="redline_updates_v2",
+                    )
+                ),
+            )
+            messaging.send(message, app=app)
         except messaging.UnregisteredError:
             if frappe.db.exists("DocType", "Mobile Push Device"):
                 frappe.db.delete("Mobile Push Device", {"token": token})

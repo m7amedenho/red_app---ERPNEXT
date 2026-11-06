@@ -67,6 +67,29 @@ def _candidate_rows(doc):
     return []
 
 
+def _is_sales_person_or_territory_manager(user):
+    """Return whether the user is explicitly authorized as field sales staff."""
+    if not user:
+        return False
+
+    # Sales Person records can remain linked to office users for historical or
+    # reporting reasons. Enforce attribution based on the user's actual sales
+    # roles used by the invoice workflow server script on this site.
+    approval_roles = {
+        "Field Sales Rep",
+        "WF - Sales Rep",
+        "Region Manager",
+        "WF - Region Manager",
+    }
+    bypass_roles = {"WF - Accounts Manager", "WF - General Manager"}
+    roles = set(frappe.get_roles(user))
+    return (
+        bool(approval_roles.intersection(roles))
+        and not bool(bypass_roles.intersection(roles))
+        and "office" not in user.lower()
+    )
+
+
 def ensure_sales_team(doc, method=None):
     customer = doc.get("customer")
     if customer:
@@ -79,10 +102,19 @@ def ensure_sales_team(doc, method=None):
                 "لا يمكن إنشاء طلبية أو فاتورة لعميل معطل أو مجمد.",
                 frappe.ValidationError,
             )
+    # Opening invoices carry migrated balances, not sales activity. They must
+    # not be attributed to a representative or counted as representative sales.
+    if doc.doctype == "Sales Invoice" and doc.get("is_opening") == "Yes":
+        return
     if doc.get("sales_team"):
         return
     rows = _candidate_rows(doc)
     if not rows:
+        user = doc.get("owner") or frappe.session.user
+        # Office, accounting, and other non-sales users may create invoices
+        # without inventing a salesperson. Sales users still need attribution.
+        if not _is_sales_person_or_territory_manager(user):
+            return
         frappe.throw(
             "تعذر تحديد مندوب المبيعات. حدد Sales Team على العميل أو المستند قبل الحفظ.",
             frappe.ValidationError,

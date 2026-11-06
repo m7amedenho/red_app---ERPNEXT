@@ -163,9 +163,11 @@ def get_customer_financial_summary(customer=None, party=None, company=None):
 def get_customer_balance(customer=None, party=None, company=None, party_type="Customer"):
     from erpnext.accounts.utils import get_balance_on
     cust = customer or party
+    if not cust or party_type not in ("Customer", "Supplier"):
+        return 0.0
     if not company:
         company = frappe.defaults.get_user_default("Company") or frappe.db.get_default("company")
-    return flt(get_balance_on(party_type="Customer", party=cust, company=company))
+    return flt(get_balance_on(party_type=party_type, party=cust, company=company))
 
 @frappe.whitelist()
 def confirm_material_receipt(stock_entry_name, items=None):
