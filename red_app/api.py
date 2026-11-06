@@ -144,6 +144,7 @@ def get_customer_financial_summary(customer=None, party=None, company=None):
             "credit_limit": 0.0,
             "outstanding_amount": 0.0,
             "remaining_credit": 0.0,
+            "currency": "",
         }
 
     if not company:
@@ -157,7 +158,21 @@ def get_customer_financial_summary(customer=None, party=None, company=None):
         "credit_limit": credit_limit,
         "outstanding_amount": outstanding,
         "remaining_credit": remaining,
+        "currency": frappe.db.get_value("Company", company, "default_currency") or "",
     }
+
+@frappe.whitelist()
+def get_party_balance_summary(party, company, party_type="Customer"):
+    """Return a party balance with the company's accounting currency."""
+    from erpnext.accounts.utils import get_balance_on
+
+    if not party or party_type not in ("Customer", "Supplier"):
+        return {"balance": 0.0, "currency": ""}
+    if not company:
+        company = frappe.defaults.get_user_default("Company") or frappe.db.get_default("company")
+    balance = flt(get_balance_on(party_type=party_type, party=party, company=company))
+    currency = frappe.db.get_value("Company", company, "default_currency") or ""
+    return {"balance": balance, "currency": currency or ""}
 
 @frappe.whitelist()
 def get_customer_balance(customer=None, party=None, company=None, party_type="Customer"):

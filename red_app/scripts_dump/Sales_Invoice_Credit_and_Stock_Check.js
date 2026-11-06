@@ -1,43 +1,53 @@
+function redOpenPartyStatement(frm, partyType, party) {
+    if (!party || !frm.doc.company) return;
+    frappe.route_options = {
+        company: frm.doc.company,
+        party_type: partyType,
+        party: party
+    };
+    frappe.set_route("query-report", "General Ledger");
+}
+
 function redFinancialDisplay(frm, summary, state) {
     if (!frm.__red_financial_box) {
         const anchor = frm.fields_dict.customer;
         if (!anchor || !anchor.$wrapper) return;
         frm.__red_financial_box = $(
-            '<div class="red-financial-summary" style="margin:10px 0;padding:12px 16px;border:1px solid #ead7d8;border-radius:8px;background:#fffafa">' +
-            '<div style="font-weight:700;color:#a82028;margin-bottom:8px">\u0645\u0627\u0644\u064a\u0629 \u0627\u0644\u0639\u0645\u064a\u0644</div>' +
-            '<div class="red-financial-grid" style="display:flex;gap:24px;flex-wrap:wrap">' +
-            '<div><span>\u0633\u0642\u0641 \u0627\u0644\u062f\u064a\u0646</span><div class="credit-limit" style="font-weight:600"></div></div>' +
-            '<div><span>\u0627\u0644\u0645\u062f\u064a\u0648\u0646\u064a\u0629 \u0627\u0644\u062d\u0627\u0644\u064a\u0629</span><div class="outstanding" style="font-weight:600"></div><small class="outstanding-meaning" style="display:block;color:#687385;margin-top:3px"></small></div>' +
-            '<div><span>\u0627\u0644\u0645\u062a\u0628\u0642\u064a \u0645\u0646 \u0627\u0644\u0645\u062f\u064a\u0648\u0646\u064a\u0629</span><div class="remaining" style="font-weight:600"></div></div>' +
-            '</div></div>'
+            '<section class="red-financial-summary" style="margin:10px 0;padding:12px 14px;border:1px solid var(--border-color);border-radius:10px;background:transparent;color:var(--text-color)">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">' +
+            '<strong style="font-size:14px;color:var(--text-color)">\u0645\u0644\u062e\u0635 \u0645\u0627\u0644\u064a \u0627\u0644\u0639\u0645\u064a\u0644</strong>' +
+            '<button type="button" class="btn btn-xs btn-default red-view-statement">\u0643\u0634\u0641 \u0627\u0644\u062d\u0633\u0627\u0628</button></div>' +
+            '<div class="red-financial-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px 18px">' +
+            '<div><div style="font-size:12px;color:var(--text-muted)">\u0633\u0642\u0641 \u0627\u0644\u062f\u064a\u0646</div><div class="credit-limit" style="font-weight:600;margin-top:3px"></div></div>' +
+            '<div><div style="font-size:12px;color:var(--text-muted)">\u0627\u0644\u0645\u062f\u064a\u0648\u0646\u064a\u0629 \u0627\u0644\u062d\u0627\u0644\u064a\u0629</div><div class="outstanding" style="font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px"></div><small class="outstanding-meaning" style="display:block;color:var(--text-muted);margin-top:3px"></small></div>' +
+            '<div><div style="font-size:12px;color:var(--text-muted)">\u0627\u0644\u0645\u062a\u0628\u0642\u064a \u0645\u0646 \u0633\u0642\u0641 \u0627\u0644\u062f\u064a\u0646</div><div class="remaining" style="font-weight:600;margin-top:3px"></div></div>' +
+            '</div></section>'
         );
         anchor.$wrapper.after(frm.__red_financial_box);
+        frm.__red_financial_box.on("click", ".red-view-statement", function() {
+            redOpenPartyStatement(frm, "Customer", frm.doc.customer);
+        });
     }
-
-    const currency = (frappe.boot.sysdefaults && frappe.boot.sysdefaults.currency) || "EGP";
+    const currency = (summary && summary.currency) || frm.__financial_currency || (frappe.boot.sysdefaults && frappe.boot.sysdefaults.currency) || "";
     const formatAmount = function(value) {
         if (state === "error") return "\u062a\u0639\u0630\u0631 \u0627\u0644\u062a\u062d\u0645\u064a\u0644";
         if (state !== "ready") return "...";
-        const number = flt(value);
-        const formatted = number.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        return formatted + " " + currency;
+        const formatted = flt(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return currency ? formatted + " " + currency : formatted;
     };
-    frm.__red_financial_box.find(".credit-limit").text(formatAmount(summary && summary.credit_limit));
     const outstanding = flt(summary && summary.outstanding_amount);
-    frm.__red_financial_box.find(".outstanding").text(formatAmount(summary && summary.outstanding_amount));
-    let meaning = "...";
-    if (state === "ready") {
-        meaning = outstanding > 0
-            ? "\u0645\u0633\u062a\u062d\u0642 \u0644\u0646\u0627 \u0645\u0646 \u0627\u0644\u0639\u0645\u064a\u0644"
-            : outstanding < 0
-                ? "\u0645\u0633\u062a\u062d\u0642 \u0644\u0644\u0639\u0645\u064a\u0644 \u0639\u0644\u064a\u0646\u0627"
-                : "\u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0635\u064a\u062f \u0645\u0633\u062a\u062d\u0642";
-    }
+    frm.__red_financial_box.find(".credit-limit").text(formatAmount(summary && summary.credit_limit));
+    frm.__red_financial_box.find(".outstanding").text(formatAmount(outstanding)).css("color", outstanding > 0 ? "var(--green-600, #16803c)" : outstanding < 0 ? "var(--red-600, #c0392b)" : "var(--text-color)");
+    const meaning = state !== "ready" ? "..." : outstanding > 0
+        ? "\u0645\u0633\u062a\u062d\u0642 \u0644\u0646\u0627 \u0645\u0646 \u0627\u0644\u0639\u0645\u064a\u0644"
+        : outstanding < 0
+            ? "\u0645\u0633\u062a\u062d\u0642 \u0644\u0644\u0639\u0645\u064a\u0644 \u0639\u0644\u064a\u0646\u0627"
+            : "\u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0635\u064a\u062f \u0645\u0633\u062a\u062d\u0642";
     frm.__red_financial_box.find(".outstanding-meaning").text(meaning);
     frm.__red_financial_box.find(".remaining").text(formatAmount(summary && summary.remaining_credit));
+    frm.__red_financial_box.find(".red-view-statement").prop("disabled", !(frm.doc.customer && frm.doc.company));
     frm.__red_financial_box.toggle(!!(frm.doc.customer && frm.doc.company));
 }
-
 function loadRedCustomerFinancialSummary(frm) {
     const customer = frm.doc.customer;
     const company = frm.doc.company;
@@ -87,7 +97,8 @@ function loadRedCustomerFinancialSummary(frm) {
             frm.__financial_summary = {
                 credit_limit: flt(r.message.credit_limit),
                 outstanding_amount: flt(r.message.outstanding_amount),
-                remaining_credit: flt(r.message.remaining_credit)
+                remaining_credit: flt(r.message.remaining_credit),
+                currency: r.message.currency || (frappe.boot.sysdefaults && frappe.boot.sysdefaults.currency) || ""
             };
             frm.__financial_fetched = true;
             try {
