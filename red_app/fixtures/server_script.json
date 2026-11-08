@@ -294,13 +294,13 @@
   "doctype_event": "After Submit",
   "enable_rate_limit": 0,
   "event_frequency": "All",
-  "modified": "2026-09-14 22:30:25.493198",
+  "modified": "2026-11-06 10:21:10.932177",
   "module": "Red App",
   "name": "Stock Entry Issue Notification",
   "rate_limit_count": 5,
   "rate_limit_seconds": 86400,
   "reference_doctype": "Stock Entry",
-  "script": "\nif doc.purpose == 'Material Transfer' and doc.custom_sales_rep:\n    users_to_notify = set()\n    \n    user_email = frappe.db.get_value(\"Sales Person\", doc.custom_sales_rep, \"user_id\") or doc.custom_sales_rep\n    if frappe.db.exists(\"User\", user_email):\n        users_to_notify.add(user_email)\n    \n    territories = frappe.get_all(\"Territory\", filters={\"custom_sales_person\": doc.custom_sales_rep}, fields=[\"name\", \"territory_manager\"])\n    for t in territories:\n        if t.territory_manager: users_to_notify.add(t.territory_manager)\n        \n    subject = f\"بضاعة في الطريق: تم صرف الشحنة {doc.name}\"\n    \n    items_html = \"<table border='1' style='border-collapse: collapse; width: 100%; border-color: #ddd;' cellpadding='8'>\\n\"\n    items_html += \"<tr style='background-color: #f8f9fa;'><th>الصنف</th><th>الكمية</th><th>رقم التشغيلة (Batch)</th></tr>\\n\"\n    for row in doc.items:\n        batch = row.batch_no or '-'\n        items_html += f\"<tr><td>{row.item_name}</td><td>{row.qty} {row.uom}</td><td dir='ltr' style='text-align: right;'>{batch}</td></tr>\\n\"\n    items_html += \"</table>\"\n    \n    message = f'''\n    <div style=\"direction: rtl; text-align: right; font-family: Tahoma, Arial, sans-serif; line-height: 1.6; color: #333;\">\n        <h3 style=\"color: #2b8a3e; border-bottom: 1px solid #eee; padding-bottom: 10px;\">تم صرف بضاعة ومحولة في الطريق</h3>\n        <p>مرحباً،</p>\n        <p>قام أمين المخزن بصرف واعتماد الشحنة <strong>{doc.name}</strong> وهي الآن مسجلة كـ \"بضاعة في الطريق\".</p>\n        <br>\n        <p><strong>تفاصيل الأصناف:</strong></p>\n        {items_html}\n        <br>\n        <div style=\"background: #fdfdfd; border-right: 4px solid #2b8a3e; padding: 10px; margin-top: 15px;\">\n            <p style=\"margin: 0;\">يرجى مراجعة الأصناف بدقة وتأكيد الاستلام عبر تطبيق الموبايل فور وصولها.</p>\n        </div>\n    </div>\n    '''\n    \n    if users_to_notify:\n        frappe.sendmail(\n            recipients=list(users_to_notify),\n            subject=subject,\n            message=message\n        )\n",
+  "script": "if doc.purpose == 'Material Transfer' and doc.custom_sales_rep:\n    users_to_notify = set()\n    user_email = frappe.db.get_value('Sales Person', doc.custom_sales_rep, 'user_id') or doc.custom_sales_rep\n    if frappe.db.exists('User', user_email):\n        users_to_notify.add(user_email)\n    territories = frappe.get_all('Territory', filters={'custom_sales_person': doc.custom_sales_rep}, fields=['name', 'territory_manager'])\n    for t in territories:\n        if t.territory_manager:\n            users_to_notify.add(t.territory_manager)\n    subject = f'بضاعة في الطريق: تم صرف الشحنة {doc.name}'\n    items_html = \"<table border='1' style='border-collapse: collapse; width: 100%; border-color: #ddd;' cellpadding='8'>\\n\"\n    items_html += \"<tr style='background-color: #f8f9fa;'><th>الصنف</th><th>الكمية</th><th>رقم التشغيلة (Batch)</th></tr>\\n\"\n    for row in doc.items:\n        batch = row.batch_no or '-'\n        items_html += f\"<tr><td>{row.item_name}</td><td>{row.qty} {row.uom}</td><td dir='ltr' style='text-align: right;'>{batch}</td></tr>\\n\"\n    items_html += '</table>'\n    message = f'\\n    <div style=\"direction: rtl; text-align: right; font-family: Tahoma, Arial, sans-serif; line-height: 1.6; color: #333;\">\\n        <h3 style=\"color: #2b8a3e; border-bottom: 1px solid #eee; padding-bottom: 10px;\">تم صرف بضاعة ومحولة في الطريق</h3>\\n        <p>مرحباً،</p>\\n        <p>قام أمين المخزن بصرف واعتماد الشحنة <strong>{doc.name}</strong> وهي الآن مسجلة كـ \"بضاعة في الطريق\".</p>\\n        <br>\\n        <p><strong>تفاصيل الأصناف:</strong></p>\\n        {items_html}\\n        <br>\\n        <div style=\"background: #fdfdfd; border-right: 4px solid #2b8a3e; padding: 10px; margin-top: 15px;\">\\n            <p style=\"margin: 0;\">يرجى مراجعة الأصناف بدقة وتأكيد الاستلام عبر تطبيق الموبايل فور وصولها.</p>\\n        </div>\\n    </div>\\n    '\n    if users_to_notify:\n        frappe.call('red_app.mobile_notifications.queue_email', recipients=list(users_to_notify), subject=subject, message=message, doctype=doc.doctype, docname=doc.name)",
   "script_type": "DocType Event"
  },
  {
@@ -396,6 +396,25 @@
   "rate_limit_seconds": 86400,
   "reference_doctype": "Sales Order",
   "script": "# Route based on the creator's field-sales role.\nSALES_ROLES = {\"WF - Sales Rep\", \"Field Sales Rep\"}\nREGION_ROLES = {\"WF - Region Manager\", \"Region Manager\"}\nBYPASS_ROLES = {\"WF - Accounts Manager\", \"WF - General Manager\"}\nroles = set(frappe.db.get_all(\"Has Role\", filters={\"parent\": doc.owner, \"parenttype\": \"User\"}, pluck=\"role\"))\nis_new = not doc.name or not frappe.db.exists(doc.doctype, doc.name)\nis_approval_owner = bool(roles & (SALES_ROLES | REGION_ROLES)) and not bool(roles & BYPASS_ROLES) and \"office\" not in (doc.owner or \"\").lower()\nif not is_approval_owner:\n    doc.flags.ignore_workflow = True\n    if is_new:\n        doc.workflow_state = None\nelif roles & REGION_ROLES:\n    doc.workflow_state = \"\\u0641\\u064a \\u0627\\u0646\\u062a\\u0638\\u0627\\u0631 \\u0645\\u062f\\u064a\\u0631 \\u0627\\u0644\\u0645\\u0646\\u0637\\u0642\\u0629\"\nelif is_new and roles & SALES_ROLES:\n    doc.workflow_state = \"\\u0645\\u0633\\u0648\\u062f\\u0629\"\n",
+  "script_type": "DocType Event"
+ },
+ {
+  "allow_guest": 0,
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Server Script",
+  "doctype_event": "After Save",
+  "enable_rate_limit": 0,
+  "event_frequency": "All",
+  "modified": "2026-11-08 13:09:31.373857",
+  "module": null,
+  "name": "Item Price Lists Sync",
+  "rate_limit_count": 5,
+  "rate_limit_seconds": 86400,
+  "reference_doctype": "Item",
+  "script": "price_fields = [\n    (\"custom_buying_price\", \"سعر الشراء\", 1, 0),\n    (\"custom_selling_price\", \"سعر البيع\", 0, 1),\n    (\"custom_wholesale_price\", \"سعر الجملة\", 0, 1),\n    (\"custom_half_wholesale_price\", \"سعر نصف الجملة\", 0, 1),\n]\nfor fieldname, price_list_name, buying, selling in price_fields:\n    rate = doc.get(fieldname)\n    if rate is None or rate == \"\" or rate <= 0:\n        continue\n    filters = {\n        \"item_code\": doc.name,\n        \"uom\": doc.stock_uom,\n        \"price_list\": price_list_name,\n        \"buying\": buying,\n        \"selling\": selling,\n    }\n    item_price_name = frappe.db.get_value(\"Item Price\", filters, \"name\")\n    if item_price_name:\n        frappe.db.set_value(\"Item Price\", item_price_name, {\n            \"price_list_rate\": rate,\n            \"currency\": \"EGP\",\n        })\n    else:\n        frappe.get_doc({\n            \"doctype\": \"Item Price\",\n            \"item_code\": doc.name,\n            \"uom\": doc.stock_uom,\n            \"price_list\": price_list_name,\n            \"price_list_rate\": rate,\n            \"currency\": \"EGP\",\n            \"buying\": buying,\n            \"selling\": selling,\n        }).insert(ignore_permissions=True)\n",
   "script_type": "DocType Event"
  }
 ]
