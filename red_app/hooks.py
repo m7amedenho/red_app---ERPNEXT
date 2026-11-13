@@ -20,7 +20,8 @@ fixtures = [
         "doc_type", "in", [
             "Sales Invoice", "Sales Order", "Purchase Invoice", "Purchase Order",
             "Payment Entry", "Customer", "Supplier", "Item", "Employee",
-            "Salary Slip", "Journal Entry", "Delivery Note", "Purchase Receipt"
+            "Salary Slip", "Journal Entry", "Delivery Note", "Purchase Receipt",
+            "POS Invoice", "Quotation", "Stock Reconciliation"
         ]
     ]]},
 
@@ -54,6 +55,7 @@ fixtures = [
 
     # ─── Reports ──────────────────────────────────────────────────────────────
     "Report",
+    {"dt": "Custom Sidebar", "filters": [["module", "=", "Stock"], ["user", "=", ""]]},
 
     # ─── Workspaces ───────────────────────────────────────────────────────────
     {"dt": "Workspace", "filters": [["module", "=", "Red App"]]},

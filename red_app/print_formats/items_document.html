@@ -1,0 +1,82 @@
+<!-- REDLINE_SHOW_FINANCIAL -->
+{% set party_name = doc.get("customer_name") or doc.get("supplier_name") or doc.get("party_name") or doc.get("customer") or doc.get("supplier") or "" %}
+{% set party_address = doc.get("address_display") or doc.get("customer_address_display") or doc.get("supplier_address_display") or "" %}
+{% set document_date = doc.get("posting_date") or doc.get("transaction_date") or doc.get("bill_date") or doc.get("schedule_date") %}
+
+<div class="redline-document" dir="rtl">
+	<div class="redline-title-row">
+		<div>
+			<h1 class="redline-title">{% if doc.get("is_return") and doc.doctype == "Sales Invoice" %}إشعار دائن / مرتجع مبيعات{% elif doc.get("is_return") and doc.doctype == "POS Invoice" %}مرتجع نقاط بيع{% elif doc.get("is_return") and doc.doctype == "Purchase Invoice" %}مرتجع مشتريات{% elif doc.get("is_return") and doc.doctype == "Delivery Note" %}إذن مرتجع{% elif doc.get("is_return") and doc.doctype == "Purchase Receipt" %}إرجاع مشتريات{% else %}@@DOC_TITLE@@{% endif %}</h1>
+			<div class="redline-doc-no">{{ doc.name }}</div>
+		</div>
+		<div style="text-align:left">
+			{% if doc.docstatus == 1 %}
+				<span class="redline-status">معتمد ومرحّل</span>
+			{% elif doc.docstatus == 2 %}
+				<span class="redline-status">ملغي</span>
+			{% else %}
+				<span class="redline-status">مسودة</span>
+			{% endif %}
+		</div>
+	</div>
+
+	<div class="redline-panel">
+		<div class="redline-panel-title">بيانات المستند والطرف</div>
+		<div class="redline-meta-grid">
+			<div class="redline-meta-item"><span class="redline-label">الطرف:</span> <span class="redline-value">{{ party_name }}</span></div>
+			<div class="redline-meta-item"><span class="redline-label">التاريخ:</span> <span class="redline-value">{{ doc.get_formatted("posting_date") if doc.get("posting_date") else (doc.get_formatted("transaction_date") if doc.get("transaction_date") else (doc.get_formatted("bill_date") if doc.get("bill_date") else "—")) }}</span></div>
+			{% if doc.get("due_date") %}<div class="redline-meta-item"><span class="redline-label">تاريخ الاستحقاق:</span> <span class="redline-value">{{ doc.get_formatted("due_date") }}</span></div>{% endif %}
+			{% if doc.get("po_no") or doc.get("customer_ref") %}<div class="redline-meta-item"><span class="redline-label">مرجع الطرف:</span> <span class="redline-value">{{ doc.get("po_no") or doc.get("customer_ref") }}</span></div>{% endif %}
+			{% if doc.get("contact_mobile") or doc.get("contact_phone") %}<div class="redline-meta-item"><span class="redline-label">الهاتف:</span> <span class="redline-value">{{ doc.get("contact_mobile") or doc.get("contact_phone") }}</span></div>{% endif %}
+			{% if doc.get("territory") %}<div class="redline-meta-item"><span class="redline-label">المنطقة:</span> <span class="redline-value">{{ doc.get("territory") }}</span></div>{% endif %}
+		</div>
+		{% if party_address %}<div style="margin-top:6px"><span class="redline-label">العنوان:</span> {{ party_address | safe }}</div>{% endif %}
+	</div>
+
+	<table class="redline-table">
+		<thead><tr>
+			<th style="width:5%">م</th>
+			<th style="width:34%">الصنف والبيان</th>
+			<th style="width:12%">الكمية</th>
+			{% if show_financial %}<th style="width:15%">سعر الوحدة</th><th style="width:15%">القيمة</th>{% endif %}
+			<th style="width:19%">اللوط / الصلاحية</th>
+		</tr></thead>
+		<tbody>
+		{% for row in doc.get("items", []) %}
+			<tr>
+				<td class="redline-number">{{ row.idx or loop.index }}</td>
+				<td><div class="redline-item-name">{{ row.item_name or row.item_code }}</div>
+					<div class="redline-item-sub">{{ row.item_code }}</div>
+					{% if row.description and row.description != row.item_name %}<div>{{ row.description | e }}</div>{% endif %}</td>
+				<td class="redline-number">{{ row.get_formatted("qty", doc) }} {{ row.uom or row.stock_uom or "" }}</td>
+				{% if show_financial %}<td class="redline-number">{{ row.get_formatted("rate", doc) }}</td><td class="redline-number">{{ row.get_formatted("amount", doc) }}</td>{% endif %}
+				<td>{% if row.get("batch_no") %}<div>لوط: {{ row.get("batch_no") }}</div>{% endif %}{% if row.get("serial_no") %}<div>مسلسل: {{ row.get("serial_no") | e }}</div>{% endif %}{% if row.get("expiry_date") %}<div class="{% if frappe.utils.getdate(row.get('expiry_date')) < frappe.utils.getdate(frappe.utils.today()) %}redline-expired{% endif %}">الصلاحية: {{ row.get_formatted("expiry_date", doc) }}</div>{% endif %}{% if not row.get("batch_no") and not row.get("serial_no") and not row.get("expiry_date") %}—{% endif %}</td>
+			</tr>
+		{% else %}
+			<tr><td colspan="{{ 6 if show_financial else 4 }}" style="text-align:center">لا توجد أصناف في المستند</td></tr>
+		{% endfor %}
+		</tbody>
+	</table>
+
+	{% if show_financial %}
+		<table class="redline-totals">
+			{% if doc.get("total") is not none %}<tr><td>إجمالي الأصناف</td><td>{{ doc.get_formatted("total") }}</td></tr>{% endif %}
+			{% if doc.get("discount_amount") %}<tr><td>الخصم</td><td>{{ doc.get_formatted("discount_amount") }}</td></tr>{% endif %}
+			{% for tax in doc.get("taxes", []) %}<tr><td>{{ tax.description or "الضرائب والرسوم" }}</td><td>{{ tax.get_formatted("tax_amount", doc) }}</td></tr>{% endfor %}
+			{% if doc.get("grand_total") is not none %}<tr class="redline-grand-total"><td>الإجمالي النهائي</td><td>{{ doc.get_formatted("grand_total") }}</td></tr>{% endif %}
+			{% if doc.get("paid_amount") %}<tr><td>المدفوع</td><td>{{ doc.get_formatted("paid_amount") }}</td></tr>{% endif %}
+			{% if doc.get("outstanding_amount") is not none %}<tr><td>المتبقي</td><td>{{ doc.get_formatted("outstanding_amount") }}</td></tr>{% endif %}
+		</table>
+		{% if doc.get("in_words") %}<div class="redline-note"><strong>فقط وقدره:</strong> {{ doc.in_words }}</div>{% endif %}
+	{% endif %}
+
+	{% if doc.get("remarks") %}<div class="redline-note"><strong>ملاحظات:</strong> {{ doc.remarks | e }}</div>{% endif %}
+	{% if doc.get("terms") %}<div class="redline-note"><strong>الشروط والأحكام:</strong><div>{{ doc.terms | safe }}</div></div>{% endif %}
+
+	<div class="redline-signatures">
+		<div class="redline-signature">إعداد</div>
+		<div class="redline-signature">مراجعة</div>
+		<div class="redline-signature">استلام / اعتماد</div>
+	</div>
+	<div class="redline-footnote">مستند صادر من النظام — {{ doc.company }} — {{ frappe.utils.now_datetime().strftime("%Y-%m-%d %H:%M") }}</div>
+</div>

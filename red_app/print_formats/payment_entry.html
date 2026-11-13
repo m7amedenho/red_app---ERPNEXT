@@ -1,0 +1,37 @@
+<div class="redline-document" dir="rtl">
+	<div class="redline-title-row">
+		<div><h1 class="redline-title">سند قبض وصرف</h1><div class="redline-doc-no">{{ doc.name }}</div></div>
+		<div style="text-align:left">{% if doc.docstatus == 1 %}<span class="redline-status">معتمد ومرحّل</span>{% elif doc.docstatus == 2 %}<span class="redline-status">ملغي</span>{% else %}<span class="redline-status">مسودة</span>{% endif %}</div>
+	</div>
+	<div class="redline-panel">
+		<div class="redline-panel-title">بيانات الحركة المالية</div>
+		<div class="redline-meta-grid">
+			<div class="redline-meta-item"><span class="redline-label">نوع الحركة:</span> <span class="redline-value">{% if doc.payment_type == "Receive" %}سند قبض{% elif doc.payment_type == "Pay" %}سند صرف{% else %}تحويل داخلي{% endif %}</span></div>
+			<div class="redline-meta-item"><span class="redline-label">التاريخ:</span> <span class="redline-value">{{ doc.get_formatted("posting_date") }}</span></div>
+			<div class="redline-meta-item"><span class="redline-label">الطرف:</span> <span class="redline-value">{{ doc.party_name or doc.party or "—" }}</span></div>
+			<div class="redline-meta-item"><span class="redline-label">نوع الطرف:</span> <span class="redline-value">{{ doc.party_type or "—" }}</span></div>
+			{% if doc.mode_of_payment %}<div class="redline-meta-item"><span class="redline-label">طريقة الدفع:</span> <span class="redline-value">{{ doc.mode_of_payment }}</span></div>{% endif %}
+			{% if doc.get("custom_رقم_الإيصال_الورقي") %}<div class="redline-meta-item"><span class="redline-label">رقم الإيصال:</span> <span class="redline-value">{{ doc.get("custom_رقم_الإيصال_الورقي") }}</span></div>{% endif %}
+			{% if doc.reference_no %}<div class="redline-meta-item"><span class="redline-label">مرجع الدفع:</span> <span class="redline-value">{{ doc.reference_no }}</span></div>{% endif %}
+			{% if doc.paid_from %}<div class="redline-meta-item"><span class="redline-label">الحساب المحوّل منه:</span> <span class="redline-value">{{ doc.paid_from }}</span></div>{% endif %}
+			{% if doc.paid_to %}<div class="redline-meta-item"><span class="redline-label">الحساب المحوّل إليه:</span> <span class="redline-value">{{ doc.paid_to }}</span></div>{% endif %}
+			{% if doc.get("custom_مديونية") is not none %}<div class="redline-meta-item"><span class="redline-label">رصيد الطرف:</span> <span class="redline-value">{{ doc.get_formatted("custom_مديونية") }}</span></div>{% endif %}
+			<div class="redline-meta-item"><span class="redline-label">الشركة:</span> <span class="redline-value">{{ doc.company }}</span></div>
+		</div>
+	</div>
+
+	<div class="redline-panel" style="text-align:center">
+		<div class="redline-label">قيمة الحركة</div>
+		<div style="font-size:21pt;font-weight:800;color:#a61e2b">{% if doc.payment_type == "Receive" %}{{ doc.get_formatted("received_amount") }}{% else %}{{ doc.get_formatted("paid_amount") }}{% endif %}</div>
+	</div>
+
+	{% if doc.get("references") %}
+		<h3 class="redline-panel-title">الفواتير والتسويات المرتبطة</h3>
+		<table class="redline-table"><thead><tr><th>م</th><th>نوع المستند</th><th>رقم المستند</th><th>المبلغ المخصص</th><th>المتبقي بعد التسوية</th></tr></thead><tbody>
+		{% for row in doc.references %}<tr><td class="redline-number">{{ loop.index }}</td><td>{{ row.reference_doctype }}</td><td>{{ row.reference_name }}</td><td class="redline-number">{{ row.get_formatted("allocated_amount", doc) }}</td><td class="redline-number">{{ row.get_formatted("outstanding_amount", doc) }}</td></tr>{% endfor %}
+		</tbody></table>
+	{% endif %}
+	{% if doc.remarks %}<div class="redline-note"><strong>بيان الحركة:</strong> {{ doc.remarks | e }}</div>{% endif %}
+	<div class="redline-signatures"><div class="redline-signature">المستلم / الدافع</div><div class="redline-signature">أمين الخزينة</div><div class="redline-signature">اعتماد الحسابات</div></div>
+	<div class="redline-footnote">مستند صادر من النظام — {{ doc.company }} — {{ frappe.utils.now_datetime().strftime("%Y-%m-%d %H:%M") }}</div>
+</div>
