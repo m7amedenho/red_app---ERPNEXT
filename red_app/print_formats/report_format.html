@@ -1,63 +1,64 @@
-{%
-	const report_columns = report.get_columns_for_print().filter(col => !col.hidden);
-	const report_filters = Object.keys(filters || {}).filter(key => {
-		const value = filters[key];
-		return value !== null && value !== undefined && value !== "" && !(Array.isArray(value) && !value.length);
-	});
-%}
+{% set report_columns = columns or [] %}
+{% set company_name = filters.get("company") or frappe.db.get_default("company") %}
+{% set company_logo = frappe.db.get_value("Company", company_name, "company_logo") if company_name else None %}
 <style>
 	@page { size: A4 landscape; margin: 10mm 9mm 12mm; }
-	body, html { margin: 0; padding: 0; width: 100%; color: #172033; font: 9pt/1.45 "Cairo", "Noto Naskh Arabic", Tahoma, Arial, sans-serif; }
+	html, body { margin: 0; padding: 0; width: 100%; color: #263238; font: 9pt/1.45 "Cairo", "Noto Naskh Arabic", Tahoma, Arial, sans-serif; }
 	.redline-report { direction: rtl; }
-	.redline-report-head { display: table; width: 100%; table-layout: fixed; padding: 0 0 9px; margin-bottom: 8px; border-bottom: 2px solid #b4232f; }
+	.redline-report-head { display: table; width: 100%; table-layout: fixed; padding: 0 0 9px; margin-bottom: 8px; border-bottom: 2px solid #607080; }
 	.redline-report-head > div { display: table-cell; vertical-align: middle; }
-	.redline-report-head > div:first-child { width: 18%; }
-	.redline-report-head > div:last-child { width: 22%; }
-	.redline-report-brand { color: #b4232f; font-size: 15pt; font-weight: 800; letter-spacing: .5px; }
-	.redline-report-title { margin: 0; color: #202b3c; font-size: 15pt; font-weight: 800; }
-	.redline-report-sub { margin-top: 2px; color: #657286; font-size: 8pt; }
-	.redline-report-date { color: #657286; font-size: 8pt; text-align: left; }
-	.redline-report-filters { display: block; padding: 7px 9px; margin: 8px 0 12px; border: 1px solid #dce2ea; background: #f8f9fb; color: #344054; font-size: 7.8pt; }
+	.redline-report-brand { width: 20%; color: #455a64; font-size: 13pt; font-weight: 700; }
+	.redline-report-brand img { display: block; max-width: 120px; max-height: 48px; object-fit: contain; }
+	.redline-report-title { margin: 0; color: #263238; font-size: 15pt; font-weight: 700; }
+	.redline-report-sub { margin-top: 2px; color: #607080; font-size: 8pt; }
+	.redline-report-date { width: 22%; color: #607080; font-size: 8pt; text-align: left; }
+	.redline-report-filters { display: block; padding: 7px 9px; margin: 8px 0 12px; border: 1px solid #cfd6dc; background: #f5f7f8; color: #37474f; font-size: 7.8pt; }
 	.redline-report-filters span { display: inline-block; margin-left: 13px; margin-bottom: 3px; }
-	.redline-report-filters strong { color: #657286; }
+	.redline-report-filters strong { color: #546570; }
 	.redline-report-table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: 7.5pt; }
 	.redline-report-table thead { display: table-header-group; }
-	.redline-report-table th { padding: 5px 4px; border: 1px solid #b9c3d0; background: #e9edf2; color: #243247; text-align: right; font-weight: 700; }
-	.redline-report-table td { padding: 4px; border: 1px solid #dce2ea; vertical-align: top; word-break: break-word; }
-	.redline-report-table tbody tr:nth-child(even) { background: #fafbfc; }
+	.redline-report-table th { padding: 5px 4px; border: 1px solid #9eabb4; background: #e8ecef; color: #263238; text-align: right; font-weight: 700; }
+	.redline-report-table td { padding: 4px; border: 1px solid #cfd6dc; vertical-align: top; word-break: break-word; }
+	.redline-report-table tbody tr:nth-child(even) { background: #f8f9fa; }
 	.redline-report-table .numeric { text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
-	.redline-report-table .summary-row { background: #f1f3f6; font-weight: 700; }
-	.redline-report-table .expiry-expired td { color: #b4232f; background: #fff1f2; font-weight: 700; }
-	.redline-report-table .expiry-soon td { color: #a15c00; background: #fff8e7; font-weight: 700; }
-	.redline-report-foot { margin-top: 10px; padding-top: 6px; border-top: 1px solid #dce2ea; color: #778294; font-size: 7.5pt; }
+	.redline-report-table .financial { font-weight: 700; }
+	.redline-report-table .summary-row { background: #e8ecef; font-weight: 700; }
+	.redline-report-table .expiry-expired td { color: #8b2635; background: #f8e9eb; font-weight: 700; }
+	.redline-report-table .expiry-soon td { color: #765b20; background: #f7f1df; font-weight: 700; }
+	.redline-report-foot { margin-top: 10px; padding-top: 6px; border-top: 1px solid #cfd6dc; color: #71808a; font-size: 7.5pt; }
 	@media print { tr { page-break-inside: avoid; } }
 </style>
 <div class="redline-report" dir="rtl">
 	<header class="redline-report-head">
-		<div><div class="redline-report-brand">REDLINE</div><div class="redline-report-sub">تقرير رسمي</div></div>
-		<div><h1 class="redline-report-title">{%= __(report.report_name) %}</h1><div class="redline-report-sub">{%= filters.company || "" %}</div></div>
-		<div class="redline-report-date">تاريخ الطباعة<br>{%= frappe.datetime.str_to_user(frappe.datetime.get_datetime_as_string()) %}</div>
+		<div class="redline-report-brand">
+			{% if company_logo %}<img src="{{ frappe.get_url(company_logo) }}" alt="{{ company_name }}">{% else %}{{ company_name or "REDLINE" }}{% endif %}
+		</div>
+		<div><h1 class="redline-report-title">{{ report.report_name }}</h1><div class="redline-report-sub">{{ company_name or "" }}</div></div>
+		<div class="redline-report-date">تقرير رسمي<br>نسخة للطباعة</div>
 	</header>
-	{% if (report_filters.length) { %}<section class="redline-report-filters">
-		{% for (let i = 0; i < report_filters.length; i++) { %}
-			{% const key = report_filters[i]; const value = filters[key]; %}
-			<span><strong>{%= __(key.replace(/_/g, " ")) %}:</strong> {%= Array.isArray(value) ? value.join(", ") : value %}</span>
-		{% } %}
-	</section>{% } %}
+	{% if filters %}<section class="redline-report-filters">
+		{% for key, value in filters.items() %}{% if value is not none and value != "" and value != [] %}
+			<span><strong>{{ key.replace("_", " ") }}:</strong> {{ value | join(", ") if value is sequence and value is not string else value }}</span>
+		{% endif %}{% endfor %}
+	</section>{% endif %}
 	<table class="redline-report-table"><thead><tr>
-		{% for (let i = 0; i < report_columns.length; i++) { %}<th>{%= __(report_columns[i].label || report_columns[i].fieldname) %}</th>{% } %}
+		{% for col in report_columns %}{% if not col.hidden %}<th>{{ col.label or col.fieldname }}</th>{% endif %}{% endfor %}
 	</tr></thead><tbody>
-		{% for (let j = 0; j < data.length; j++) { %}
-			{% const row = data[j] || {}; const summary = !!(row.bold || row.is_total_row || row.is_total); const status = String(row.expiry_status || ""); const expiryClass = status === "منتهي" ? "expiry-expired" : status === "قريب الانتهاء" ? "expiry-soon" : ""; %}
-			<tr class="{%= (summary ? 'summary-row ' : '') + expiryClass %}">
-				{% for (let i = 0; i < report_columns.length; i++) { %}
-					{% const col = report_columns[i]; const value = row[col.fieldname]; const numeric = ['Currency','Float','Int','Percent','Duration'].includes(col.fieldtype); %}
-					<td class="{%= numeric ? 'numeric' : '' %}" {% if (i === 0 && row.indent) { %}style="padding-right:{%= 4 + Number(row.indent) * 10 %}px"{% } %}>
-						{% if (value !== null && value !== undefined && value !== "") { %}{%= frappe.format(value, col, {}, row) %}{% } %}
+		{% for row in data %}
+			{% set summary = row.bold or row.is_total_row or row.is_total or row.voucher_type_name in ["الإجمالي", "الإجمالي النهائي بالمديونية"] %}
+			{% set status = row.expiry_status or "" %}
+			{% set expiry_class = "expiry-expired" if status == "منتهي" else ("expiry-soon" if status == "قريب الانتهاء" else "") %}
+			<tr class="{{ "summary-row " if summary else "" }}{{ expiry_class }}">
+				{% for col in report_columns %}{% if not col.hidden %}
+					{% set value = row.get(col.fieldname) %}
+					{% set numeric = col.fieldtype in ["Currency", "Float", "Int", "Percent", "Duration"] %}
+					{% set financial = col.fieldname in ["debit", "credit", "balance"] %}
+					<td class="{{ "numeric " if numeric else "" }}{{ "financial" if financial else "" }}" {% if loop.first and row.indent %}style="padding-right:{{ 4 + row.indent * 10 }}px"{% endif %}>
+						{% if value is not none and value != "" %}{{ frappe.format(value, col, row) }}{% endif %}
 					</td>
-				{% } %}
+				{% endif %}{% endfor %}
 			</tr>
-		{% } %}
+		{% endfor %}
 	</tbody></table>
-	<footer class="redline-report-foot">عدد السجلات: {%= data.length %} <span style="float:left">REDLINE • مستند إلكتروني</span></footer>
+	<footer class="redline-report-foot">عدد السجلات: {{ data | length }} <span style="float:left">REDLINE · مستند إلكتروني</span></footer>
 </div>

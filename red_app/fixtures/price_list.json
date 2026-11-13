@@ -5,7 +5,7 @@
   "price_list_name": "سعر الشراء",
   "selling": 0,
   "buying": 1,
-  "currency": "EGP",
+  "currency": "جنيه",
   "enabled": 1,
   "price_not_uom_dependent": 0
  },
@@ -15,7 +15,7 @@
   "price_list_name": "سعر البيع",
   "selling": 1,
   "buying": 0,
-  "currency": "EGP",
+  "currency": "جنيه",
   "enabled": 1,
   "price_not_uom_dependent": 0
  },
@@ -25,7 +25,7 @@
   "price_list_name": "سعر الجملة",
   "selling": 1,
   "buying": 0,
-  "currency": "EGP",
+  "currency": "جنيه",
   "enabled": 1,
   "price_not_uom_dependent": 0
  },
@@ -35,7 +35,7 @@
   "price_list_name": "سعر نصف الجملة",
   "selling": 1,
   "buying": 0,
-  "currency": "EGP",
+  "currency": "جنيه",
   "enabled": 1,
   "price_not_uom_dependent": 0
  }

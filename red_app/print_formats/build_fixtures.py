@@ -101,6 +101,7 @@ def build_print_formats():
 
 	report_names = [
 		("General Ledger", "دفتر الأستاذ العام"),
+		("كشف حساب العميل", "كشف حساب العميل"),
 		("Trial Balance", "ميزان المراجعة"),
 		("Balance Sheet", "الميزانية العمومية"),
 		("Profit and Loss Statement", "قائمة الأرباح والخسائر"),
@@ -130,7 +131,7 @@ def build_print_formats():
 				f"REDLINE Report - {arabic_title}",
 				report=report_name,
 				html=report_template,
-				format_type="JS",
+				format_type="Jinja",
 			)
 		)
 
