@@ -10,13 +10,14 @@ import frappe
 
 
 CUSTOMER_ACCESS_SITES = {"nahda.alexasfor.com", "app.alexasfor.com"}
+RESTRICTED_OFFICE_USERS = {"audit.office@redtch.com", "p.office@redtch.com"}
 
 
 def _office_users():
 	return [
 		user.name
 		for user in frappe.get_all("User", filters={"enabled": 1}, fields=["name"])
-		if "office" in user.name.lower()
+		if "office" in user.name.lower() and user.name not in RESTRICTED_OFFICE_USERS
 	]
 
 

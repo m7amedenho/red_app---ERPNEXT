@@ -67,6 +67,8 @@ doctype_list_js = {
     "Customer": "public/js/customer_list.js",
 }
 
+doctype_js = {"Journal Entry": "public/js/party_adjustment_notices.js"}
+
 
 doc_events = {
     "Notification Log": {
@@ -118,4 +120,16 @@ doc_events.update({
 })
 permission_query_conditions = {"Expense Claim": "red_app.mobile_permissions.expense_query"}
 has_permission = {"Expense Claim": "red_app.mobile_permissions.expense_permission"}
-after_migrate = "red_app.customer_workflow.after_migrate"
+after_migrate = "red_app.setup.after_migrate"
+
+
+permission_query_conditions.setdefault('Customer', 'red_app.customer_visibility.customer_query')
+has_permission.setdefault('Customer', 'red_app.customer_visibility.customer_has_permission')
+
+
+doc_events.setdefault('Journal Entry', {}).update({
+    'before_validate': 'red_app.party_adjustment_notices.before_validate',
+    'validate': 'red_app.party_adjustment_notices.validate_notice',
+    'on_submit': 'red_app.party_adjustment_notices.on_submit',
+    'on_cancel': 'red_app.party_adjustment_notices.on_cancel',
+})
