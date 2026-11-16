@@ -75,13 +75,19 @@ doc_events = {
         "after_insert": "red_app.fcm.on_notification_log_inserted"
     },
     "Sales Order": {
-        "before_validate": "red_app.workflow_routing.route_document",
+        "before_validate": [
+            "red_app.workflow_routing.route_document",
+            "red_app.location_map.sync_location",
+        ],
         "validate": "red_app.sales_team.ensure_sales_team",
         "on_update": "red_app.mobile_notifications.on_document_updated",
         "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
     },
     "Sales Invoice": {
-        "before_validate": "red_app.workflow_routing.route_document",
+        "before_validate": [
+            "red_app.workflow_routing.route_document",
+            "red_app.location_map.sync_location",
+        ],
         "validate": "red_app.sales_team.ensure_sales_team",
         "on_update": "red_app.mobile_notifications.on_document_updated",
         "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
