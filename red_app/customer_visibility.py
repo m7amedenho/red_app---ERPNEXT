@@ -33,11 +33,11 @@ def customer_query(user=None):
 def customer_has_permission(doc, user=None, permission_type=None):
     user = user or frappe.session.user
     if user not in RESTRICTED_USERS or doc is None:
-        return None
+        return True
     if isinstance(doc, str):
         territory = frappe.db.get_value("Customer", doc, "territory")
     else:
         if getattr(doc, "is_new", lambda: False)():
-            return None
+            return True
         territory = doc.get("territory") if hasattr(doc, "get") else None
     return bool(territory and territory in set(restricted_territories()))
