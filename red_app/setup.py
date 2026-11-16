@@ -4,4 +4,7 @@ def after_migrate():
 
     customer_workflow_result = customer_workflow_after_migrate()
     notices_result = install_party_adjustment_notices()
-    return {"customer_workflow": customer_workflow_result, "party_adjustment_notices": notices_result}
+    from red_app.accounting_workspace import install as install_accounting_workspace
+
+    workspace_result = install_accounting_workspace()
+    return {"customer_workflow": customer_workflow_result, "party_adjustment_notices": notices_result, "accounting_workspace": workspace_result}
