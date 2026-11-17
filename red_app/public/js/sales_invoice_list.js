@@ -51,7 +51,18 @@ frappe.listview_settings["Sales Invoice"].onload = function(listview) {
     const has_wf_roles = frappe.user_roles ? frappe.user_roles.some(r => wf_roles.includes(r)) : false;
     
     if (!has_wf_roles) {
-        // Remove the workflow_state column from the grid completely
-        listview.columns = listview.columns.filter(col => col.fieldname !== "workflow_state");
+        // Frappe v16 stores the fieldname under column.df, and rebuilds the
+        // columns whenever the user changes the list layout.
+        const without_workflow = () => {
+            listview.columns = listview.columns.filter(
+                col => col.df?.fieldname !== "workflow_state"
+            );
+        };
+        without_workflow();
+        const original_setup_columns = listview.setup_columns.bind(listview);
+        listview.setup_columns = async function (...args) {
+            await original_setup_columns(...args);
+            without_workflow();
+        };
     }
 };
