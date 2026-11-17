@@ -65,9 +65,13 @@ fixtures = [
 
 doctype_list_js = {
     "Customer": "public/js/customer_list.js",
+    "Sales Invoice": "public/js/sales_invoice_list.js",
 }
 
-doctype_js = {"Journal Entry": "public/js/party_adjustment_notices.js"}
+doctype_js = {
+    "Journal Entry": "public/js/party_adjustment_notices.js",
+    "Sales Invoice": "public/js/sales_invoice_direct_ui.js",
+}
 
 
 doc_events = {
