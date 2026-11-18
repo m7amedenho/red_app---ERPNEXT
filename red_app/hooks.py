@@ -69,7 +69,6 @@ doctype_list_js = {
 }
 
 doctype_js = {
-    "Journal Entry": "public/js/party_adjustment_notices.js",
     "Sales Invoice": "public/js/sales_invoice_direct_ui.js",
 }
 
@@ -135,11 +134,3 @@ after_migrate = "red_app.setup.after_migrate"
 
 permission_query_conditions.setdefault('Customer', 'red_app.customer_visibility.customer_query')
 has_permission.setdefault('Customer', 'red_app.customer_visibility.customer_has_permission')
-
-
-doc_events.setdefault('Journal Entry', {}).update({
-    'before_validate': 'red_app.party_adjustment_notices.before_validate',
-    'validate': 'red_app.party_adjustment_notices.validate_notice',
-    'on_submit': 'red_app.party_adjustment_notices.on_submit',
-    'on_cancel': 'red_app.party_adjustment_notices.on_cancel',
-})
