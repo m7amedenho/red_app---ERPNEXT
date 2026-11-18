@@ -41,9 +41,9 @@ def _ensure_accounts():
     return created
 
 
-def _field(dt, fieldname, label, fieldtype, after, options="", read_only=0):
+def _field(dt, fieldname, label, fieldtype, after, options="", read_only=0, depends_on=""):
     name = f"{dt}-{fieldname}"
-    values = {"dt": dt, "fieldname": fieldname, "label": label, "fieldtype": fieldtype, "insert_after": after, "options": options, "read_only": read_only, "no_copy": 1, "allow_on_submit": 0}
+    values = {"dt": dt, "fieldname": fieldname, "label": label, "fieldtype": fieldtype, "insert_after": after, "options": options, "read_only": read_only, "depends_on": depends_on, "no_copy": 1, "allow_on_submit": 0}
     if frappe.db.exists("Custom Field", name):
         field = frappe.get_doc("Custom Field", name)
         field.update(values)
@@ -56,6 +56,9 @@ def install():
     created = _ensure_accounts()
     _field("Journal Entry", "custom_adjustment_notice_type", "\u0646\u0648\u0639 \u0625\u0634\u0639\u0627\u0631 \u0627\u0644\u0637\u0631\u0641", "Select", "voucher_type", OPTIONS)
     _field("Journal Entry", "custom_adjustment_offset_account", "\u0627\u0644\u062d\u0633\u0627\u0628 \u0627\u0644\u0645\u0642\u0627\u0628\u0644 \u0644\u0644\u0625\u0634\u0639\u0627\u0631", "Link", "custom_adjustment_notice_type", "Account", 1)
+    _field("Journal Entry", "custom_adjustment_customer", "\u0627\u0644\u0639\u0645\u064a\u0644 \u0627\u0644\u0645\u0639\u0646\u064a \u0628\u0627\u0644\u0625\u0634\u0639\u0627\u0631", "Link", "custom_adjustment_offset_account", "Customer", depends_on="eval:['خصم عميل','إضافة عميل'].includes(doc.custom_adjustment_notice_type)")
+    _field("Journal Entry", "custom_adjustment_supplier", "\u0627\u0644\u0645\u0648\u0631\u062f \u0627\u0644\u0645\u0639\u0646\u064a \u0628\u0627\u0644\u0625\u0634\u0639\u0627\u0631", "Link", "custom_adjustment_customer", "Supplier", depends_on="eval:['خصم مورد','إضافة مورد'].includes(doc.custom_adjustment_notice_type)")
+    _field("Journal Entry", "custom_adjustment_amount", "\u0642\u064a\u0645\u0629 \u0627\u0644\u0625\u0634\u0639\u0627\u0631", "Currency", "custom_adjustment_supplier", depends_on="eval:!!doc.custom_adjustment_notice_type")
     _field("GL Entry", "custom_adjustment_notice_type", "\u0646\u0648\u0639 \u0625\u0634\u0639\u0627\u0631 \u0627\u0644\u0637\u0631\u0641", "Select", "voucher_no", OPTIONS, 1)
     frappe.clear_cache(doctype="Journal Entry")
     frappe.clear_cache(doctype="GL Entry")
@@ -65,6 +68,39 @@ def install():
 
 def _account_for(company, spec):
     return frappe.db.get_value("Account", {"company": company, "account_number": spec["number"]}, "name")
+
+
+@frappe.whitelist()
+def get_notice_template(company, kind, party):
+    """Return the two ledger accounts for an adjustment to one party."""
+    if not frappe.has_permission("Journal Entry", "create"):
+        frappe.throw(_("You do not have permission to create a Journal Entry."), frappe.PermissionError)
+    spec = SPECS.get(kind)
+    if not spec or not company or not party:
+        frappe.throw(_("Select the company, notice type and customer or supplier first."))
+    if not frappe.db.exists(spec["party_type"], party):
+        frappe.throw(_("The selected customer or supplier does not exist."))
+
+    from erpnext.accounts.party import get_party_account
+
+    party_account = get_party_account(spec["party_type"], party, company)
+    offset_account = _account_for(company, spec)
+    if not party_account or not offset_account:
+        frappe.throw(_("The party or adjustment account is missing for this company."))
+    if frappe.db.get_value("Account", party_account, "account_type") != spec["party_account_type"]:
+        frappe.throw(_("The party account is not an Accounts Receivable/Payable account."))
+    company_currency = frappe.db.get_value("Company", company, "default_currency")
+    for account in (party_account, offset_account):
+        currency = frappe.db.get_value("Account", account, "account_currency") or company_currency
+        if currency != company_currency:
+            frappe.throw(_("This notice uses a foreign-currency account. Enter the exchange rate in the journal lines manually."))
+    return {
+        "party_account": party_account,
+        "offset_account": offset_account,
+        "party_type": spec["party_type"],
+        "party_side": spec["party_side"],
+        "offset_side": spec["offset_side"],
+    }
 
 
 def before_validate(doc, method=None):
@@ -108,6 +144,8 @@ def validate_notice(doc, method=None):
                 party_rows.append(row)
     if not party_rows:
         frappe.throw(_("Add an Accounts Receivable/Payable row with the matching party type and party."))
+    if any(row.party or row.party_type for row in offset_rows):
+        frappe.throw(_("Select the party on the Accounts Receivable/Payable row, not on the adjustment account."))
     if len({row.party for row in party_rows}) != 1:
         frappe.throw(_("One adjustment notice can affect only one party."))
     party_amount = sum(flt(row.get(spec["party_side"])) for row in party_rows)
@@ -116,6 +154,12 @@ def validate_notice(doc, method=None):
         frappe.throw(_("The debit/credit direction does not match the notice type."))
     if abs(party_amount - offset_amount) > 0.01:
         frappe.throw(_("The party amount and adjustment account amount must match."))
+    selected_party = doc.get("custom_adjustment_customer" if spec["party_type"] == "Customer" else "custom_adjustment_supplier")
+    if selected_party and any(row.party != selected_party for row in party_rows):
+        frappe.throw(_("The party in the journal lines must match the party selected on the notice."))
+    selected_amount = flt(doc.get("custom_adjustment_amount"))
+    if selected_amount and abs(selected_amount - party_amount) > 0.01:
+        frappe.throw(_("The notice amount must match the journal lines."))
 
 
 def _tag_gl_entries(doc):
