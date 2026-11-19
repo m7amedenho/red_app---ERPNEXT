@@ -70,6 +70,7 @@ doctype_list_js = {
 
 doctype_js = {
     "Sales Invoice": "public/js/sales_invoice_direct_ui.js",
+    "Purchase Invoice": "public/js/purchase_invoice_company_filters.js",
 }
 
 

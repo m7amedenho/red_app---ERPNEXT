@@ -6,7 +6,37 @@ function red_is_direct_office_invoice(frm) {
     return owner.includes("office");
 }
 
+function red_apply_sales_invoice_company_filters(frm) {
+    frm.set_query("customer", function () {
+        return {
+            query: "red_app.invoice_company_filters.customer_query",
+            filters: { company: frm.doc.company || "" },
+        };
+    });
+
+    frm.set_query("item_code", "items", function () {
+        return {
+            query: "red_app.invoice_company_filters.sales_item_query",
+            filters: { company: frm.doc.company || "" },
+        };
+    });
+
+    frm.set_query("warehouse", "items", function () {
+        return { filters: { company: frm.doc.company || "", is_group: 0 } };
+    });
+
+    frm.set_query("set_warehouse", function () {
+        return { filters: { company: frm.doc.company || "", is_group: 0 } };
+    });
+}
+
 frappe.ui.form.on("Sales Invoice", {
+    setup(frm) {
+        red_apply_sales_invoice_company_filters(frm);
+    },
+    company(frm) {
+        red_apply_sales_invoice_company_filters(frm);
+    },
     refresh(frm) {
         const states = frm.states;
         if (states && !states._red_direct_ui_patched) {
