@@ -1,8 +1,14 @@
 def after_migrate():
     from red_app.customer_workflow import after_migrate as customer_workflow_after_migrate
+    from red_app.document_controls import install as install_document_controls
 
     customer_workflow_result = customer_workflow_after_migrate()
+    document_controls_result = install_document_controls()
     from red_app.accounting_workspace import install as install_accounting_workspace
 
     workspace_result = install_accounting_workspace()
-    return {"customer_workflow": customer_workflow_result, "accounting_workspace": workspace_result}
+    return {
+        "customer_workflow": customer_workflow_result,
+        "document_controls": document_controls_result,
+        "accounting_workspace": workspace_result,
+    }

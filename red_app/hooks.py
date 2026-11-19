@@ -91,7 +91,11 @@ doc_events = {
             "red_app.workflow_routing.route_document",
             "red_app.location_map.sync_location",
         ],
-        "validate": "red_app.sales_team.ensure_sales_team",
+        "validate": [
+            "red_app.sales_team.ensure_sales_team",
+            "red_app.document_controls.validate_paper_invoice_number",
+            "red_app.document_controls.validate_customer_credit_policy",
+        ],
         "on_update": "red_app.mobile_notifications.on_document_updated",
         "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
     },
