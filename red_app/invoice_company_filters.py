@@ -48,16 +48,28 @@ def supplier_query(doctype, txt, searchfield, start, page_len, filters):
     if not company:
         return []
 
+    supplier_company_condition = ""
+    if frappe.get_meta("Supplier").has_field("custom_القطاع"):
+        supplier_company_condition = "supplier.custom_القطاع = %(company)s or"
+
     return frappe.db.sql(
         f"""
         select distinct supplier.name, supplier.supplier_name, supplier.supplier_group
           from `tabSupplier` supplier
          where supplier.disabled = 0
-           and exists (
-                select 1 from `tabParty Account` party_account
-                 where party_account.parent = supplier.name
-                   and party_account.parenttype = 'Supplier'
-                   and party_account.company = %(company)s
+           and (
+                {supplier_company_condition}
+                exists (
+                    select 1 from `tabParty Account` party_account
+                     where party_account.parent = supplier.name
+                       and party_account.parenttype = 'Supplier'
+                       and party_account.company = %(company)s
+                )
+                or exists (
+                    select 1 from `tabPurchase Invoice` purchase_invoice
+                     where purchase_invoice.supplier = supplier.name
+                       and purchase_invoice.company = %(company)s
+                )
            )
            and (supplier.name like %(txt)s or supplier.supplier_name like %(txt)s)
            {get_match_cond("Supplier")}
