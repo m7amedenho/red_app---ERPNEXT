@@ -99,6 +99,9 @@ doc_events = {
         "on_update": "red_app.mobile_notifications.on_document_updated",
         "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
     },
+    "Purchase Invoice": {
+        "validate": "red_app.document_controls.validate_purchase_invoice_number",
+    },
     "Customer": {
         "before_validate": "red_app.workflow_routing.route_document",
         "after_insert": [

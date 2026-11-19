@@ -4,9 +4,18 @@ from frappe.utils import flt
 
 
 PAPER_INVOICE_FIELD = "custom_رقم_الفاتورة_الورقية"
+PURCHASE_INVOICE_NUMBER_FIELD = "bill_no"
 
 
 def install():
+    """Install mandatory, globally unique invoice-number controls."""
+    return {
+        "sales_invoice": _install_sales_invoice_number(),
+        "purchase_invoice": _install_purchase_invoice_number(),
+    }
+
+
+def _install_sales_invoice_number():
     """Keep the paper Sales Invoice number mandatory and database-unique."""
     custom_field_name = f"Sales Invoice-{PAPER_INVOICE_FIELD}"
     if not frappe.db.exists("Custom Field", custom_field_name):
@@ -43,6 +52,58 @@ def install():
     }
 
 
+def _install_purchase_invoice_number():
+    duplicates = frappe.db.sql(
+        """
+        select `bill_no` as invoice_number, count(*) as duplicate_count
+          from `tabPurchase Invoice`
+         where coalesce(trim(`bill_no`), '') != ''
+         group by `bill_no`
+        having count(*) > 1
+         limit 10
+        """,
+        as_dict=True,
+    )
+
+    # Unique indexes allow several NULL values, but not several empty strings.
+    frappe.db.sql("update `tabPurchase Invoice` set `bill_no` = null where trim(coalesce(`bill_no`, '')) = ''")
+    _set_docfield_property("Purchase Invoice", PURCHASE_INVOICE_NUMBER_FIELD, "reqd", "1", "Check")
+
+    if not duplicates:
+        _set_docfield_property("Purchase Invoice", PURCHASE_INVOICE_NUMBER_FIELD, "unique", "1", "Check")
+        unique_index = frappe.db.sql(
+            "show index from `tabPurchase Invoice` where `Non_unique` = 0 and `Column_name` = 'bill_no'",
+            as_dict=True,
+        )
+        if not unique_index:
+            frappe.db.add_unique("Purchase Invoice", [PURCHASE_INVOICE_NUMBER_FIELD])
+
+    frappe.clear_cache(doctype="Purchase Invoice")
+    return {
+        "required": 1,
+        "unique": int(not bool(duplicates)),
+        "duplicate_numbers": [row.invoice_number for row in duplicates],
+    }
+
+
+def _set_docfield_property(doctype, fieldname, property_name, value, property_type):
+    name = f"{doctype}-{fieldname}-{property_name}"
+    if frappe.db.exists("Property Setter", name):
+        setter = frappe.get_doc("Property Setter", name)
+    else:
+        setter = frappe.new_doc("Property Setter")
+        setter.name = name
+        setter.doc_type = doctype
+        setter.doctype_or_field = "DocField"
+        setter.field_name = fieldname
+        setter.property = property_name
+
+    setter.value = value
+    setter.property_type = property_type
+    setter.flags.ignore_permissions = True
+    setter.save()
+
+
 def validate_paper_invoice_number(doc, method=None):
     """Enforce the paper number for Desk, API and mobile-created invoices."""
     value = (doc.get(PAPER_INVOICE_FIELD) or "").strip()
@@ -61,6 +122,29 @@ def validate_paper_invoice_number(doc, method=None):
     if duplicate:
         frappe.throw(
             _("Paper Invoice Number {0} is already used on Sales Invoice {1}.").format(
+                frappe.bold(value), frappe.bold(duplicate)
+            )
+        )
+
+
+def validate_purchase_invoice_number(doc, method=None):
+    """Require a supplier invoice number and keep it globally unique."""
+    value = (doc.get(PURCHASE_INVOICE_NUMBER_FIELD) or "").strip()
+    if not value:
+        frappe.throw(_("Supplier Invoice Number is required."))
+
+    doc.set(PURCHASE_INVOICE_NUMBER_FIELD, value)
+    duplicate = frappe.db.get_value(
+        "Purchase Invoice",
+        {
+            PURCHASE_INVOICE_NUMBER_FIELD: value,
+            "name": ["!=", doc.name or ""],
+        },
+        "name",
+    )
+    if duplicate:
+        frappe.throw(
+            _("Supplier Invoice Number {0} is already used on Purchase Invoice {1}.").format(
                 frappe.bold(value), frappe.bold(duplicate)
             )
         )
