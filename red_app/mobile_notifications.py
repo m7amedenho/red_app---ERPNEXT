@@ -71,6 +71,41 @@ def _user_in_company(user, company):
     return not allowed or company in allowed
 
 
+DOCTYPE_LABELS = {
+    "Sales Order": "طلبية المبيعات",
+    "Sales Invoice": "فاتورة المبيعات",
+    "Customer": "العميل",
+    "Material Request": "طلب المواد",
+}
+
+ROLE_LABELS = (
+    ("WF - General Manager", "مدير الشركة"),
+    ("WF - Accounts Manager", "مدير الحسابات"),
+    ("WF - Region Manager", "مدير المنطقة"),
+    ("Region Manager", "مدير المنطقة"),
+    ("WF - Sales Rep", "مندوب المبيعات"),
+)
+
+
+def workflow_actor(user=None):
+    user = user or frappe.session.user
+    full_name = frappe.db.get_value("User", user, "full_name") or user
+    roles = set(frappe.get_roles(user))
+    role_label = next((label for role, label in ROLE_LABELS if role in roles), "مستخدم النظام")
+    return full_name, role_label
+
+
+def workflow_subject(doc, state, actor_name, actor_role):
+    label = DOCTYPE_LABELS.get(doc.doctype, doc.doctype)
+    if state == "مرفوض":
+        return f"تم رفض {label} {doc.name} من قبل {actor_name} ({actor_role})"
+    if state in ("معتمد نهائيا", "معتمد (مكتب)"):
+        return f"تم اعتماد {label} {doc.name} بواسطة {actor_name} ({actor_role})"
+    if state == "مطلوب تعديل":
+        return f"طُلب تعديل {label} {doc.name} بواسطة {actor_name} ({actor_role})"
+    return f"{label} {doc.name}: {state} — بواسطة {actor_name} ({actor_role})"
+
+
 def on_document_updated(doc, method=None):
     if not frappe.conf.get("redline_delivery_v2"):
         return
@@ -103,7 +138,8 @@ def on_document_updated(doc, method=None):
                 if doc.get("company"):
                     accounts = [user for user in accounts if _user_in_company(user, doc.company)]
                 recipients.extend(accounts)
-    schedule(doc, recipients, f"{doc.doctype} {doc.name}: {state}")
+    actor_name, actor_role = workflow_actor(doc.modified_by)
+    schedule(doc, recipients, workflow_subject(doc, state, actor_name, actor_role))
 
 
 def on_stock_submitted(doc, method=None):
@@ -137,11 +173,10 @@ def deliver(users, subject, doctype, docname, event_id):
             "email_content": body, "type": "Alert", "for_user": user,
             "document_type": doctype, "document_name": docname,
             "custom_delivery_key": key}).insert(ignore_permissions=True)
-        if doctype == "Stock Entry":
-            email = frappe.db.get_value("User", user, "email")
-            if email:
-                frappe.sendmail(recipients=[email], subject=subject, message=body,
-                    reference_doctype=doctype, reference_name=docname, now=False)
+        email = frappe.db.get_value("User", user, "email")
+        if email:
+            frappe.sendmail(recipients=[email], subject=subject, message=body,
+                reference_doctype=doctype, reference_name=docname, now=False)
 
 
 def install():

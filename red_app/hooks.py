@@ -139,6 +139,10 @@ permission_query_conditions = {"Expense Claim": "red_app.mobile_permissions.expe
 has_permission = {"Expense Claim": "red_app.mobile_permissions.expense_permission"}
 after_migrate = "red_app.setup.after_migrate"
 
+override_whitelisted_methods = {
+    "erpnext.setup.utils.get_exchange_rate": "red_app.exchange_rates.get_exchange_rate",
+}
+
 
 permission_query_conditions.setdefault('Customer', 'red_app.customer_visibility.customer_query')
 has_permission.setdefault('Customer', 'red_app.customer_visibility.customer_has_permission')
