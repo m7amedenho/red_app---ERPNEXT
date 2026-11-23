@@ -17,24 +17,24 @@ def customer_query(doctype, txt, searchfield, start, page_len, filters):
 
     return frappe.db.sql(
         f"""
-        select distinct customer.name, customer.customer_name, customer.territory
-          from `tabCustomer` customer
-         where customer.disabled = 0
+        select distinct `tabCustomer`.name, `tabCustomer`.customer_name, `tabCustomer`.territory
+          from `tabCustomer`
+         where `tabCustomer`.disabled = 0
            and (
                 exists (
                     select 1 from `tabCustomer Credit Limit` credit
-                     where credit.parent = customer.name and credit.company = %(company)s
+                     where credit.parent = `tabCustomer`.name and credit.company = %(company)s
                 )
                 or exists (
                     select 1 from `tabParty Account` party_account
-                     where party_account.parent = customer.name
+                     where party_account.parent = `tabCustomer`.name
                        and party_account.parenttype = 'Customer'
                        and party_account.company = %(company)s
                 )
            )
-           and (customer.name like %(txt)s or customer.customer_name like %(txt)s)
+           and (`tabCustomer`.name like %(txt)s or `tabCustomer`.customer_name like %(txt)s)
            {get_match_cond("Customer")}
-         order by customer.customer_name, customer.name
+         order by `tabCustomer`.customer_name, `tabCustomer`.name
          limit %(start)s, %(page_len)s
         """,
         {"company": company, "txt": f"%{txt}%", "start": start, "page_len": page_len},
@@ -50,30 +50,30 @@ def supplier_query(doctype, txt, searchfield, start, page_len, filters):
 
     supplier_company_condition = ""
     if frappe.get_meta("Supplier").has_field("custom_القطاع"):
-        supplier_company_condition = "supplier.custom_القطاع = %(company)s or"
+        supplier_company_condition = "`tabSupplier`.custom_القطاع = %(company)s or"
 
     return frappe.db.sql(
         f"""
-        select distinct supplier.name, supplier.supplier_name, supplier.supplier_group
-          from `tabSupplier` supplier
-         where supplier.disabled = 0
+        select distinct `tabSupplier`.name, `tabSupplier`.supplier_name, `tabSupplier`.supplier_group
+          from `tabSupplier`
+         where `tabSupplier`.disabled = 0
            and (
                 {supplier_company_condition}
                 exists (
                     select 1 from `tabParty Account` party_account
-                     where party_account.parent = supplier.name
+                     where party_account.parent = `tabSupplier`.name
                        and party_account.parenttype = 'Supplier'
                        and party_account.company = %(company)s
                 )
                 or exists (
                     select 1 from `tabPurchase Invoice` purchase_invoice
-                     where purchase_invoice.supplier = supplier.name
+                     where purchase_invoice.supplier = `tabSupplier`.name
                        and purchase_invoice.company = %(company)s
                 )
            )
-           and (supplier.name like %(txt)s or supplier.supplier_name like %(txt)s)
+           and (`tabSupplier`.name like %(txt)s or `tabSupplier`.supplier_name like %(txt)s)
            {get_match_cond("Supplier")}
-         order by supplier.supplier_name, supplier.name
+         order by `tabSupplier`.supplier_name, `tabSupplier`.name
          limit %(start)s, %(page_len)s
         """,
         {"company": company, "txt": f"%{txt}%", "start": start, "page_len": page_len},
@@ -87,14 +87,14 @@ def _item_query(doctype, txt, start, page_len, filters, transaction_flag):
 
     return frappe.db.sql(
         f"""
-        select item.name, item.item_name, item.stock_uom
-          from `tabItem` item
-         where item.disabled = 0
-           and item.`{transaction_flag}` = 1
-           and item.custom_القطاع = %(company)s
-           and (item.name like %(txt)s or item.item_name like %(txt)s)
+        select `tabItem`.name, `tabItem`.item_name, `tabItem`.stock_uom
+          from `tabItem`
+         where `tabItem`.disabled = 0
+           and `tabItem`.`{transaction_flag}` = 1
+           and `tabItem`.custom_القطاع = %(company)s
+           and (`tabItem`.name like %(txt)s or `tabItem`.item_name like %(txt)s)
            {get_match_cond("Item")}
-         order by item.item_name, item.name
+         order by `tabItem`.item_name, `tabItem`.name
          limit %(start)s, %(page_len)s
         """,
         {"company": company, "txt": f"%{txt}%", "start": start, "page_len": page_len},
