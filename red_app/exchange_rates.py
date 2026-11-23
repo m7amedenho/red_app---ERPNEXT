@@ -55,8 +55,10 @@ def _save_alias_rate(from_currency, to_currency, transaction_date, rate, args=No
 		"doctype": "Currency Exchange",
 		**filters,
 		"exchange_rate": rate,
-		"for_buying": 1 if args == "for_buying" else 0,
-		"for_selling": 1 if args == "for_selling" else 0,
+		# ERPNext 16 requires every Currency Exchange record to be applicable
+		# to buying, selling, or both. A generic lookup is valid for both.
+		"for_buying": 1 if args in (None, "for_buying") else 0,
+		"for_selling": 1 if args in (None, "for_selling") else 0,
 	})
 	doc.insert(ignore_permissions=True)
 

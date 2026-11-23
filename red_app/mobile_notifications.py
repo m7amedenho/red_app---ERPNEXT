@@ -18,6 +18,12 @@ def resolve_recipients(doctype, docname, target_role=None):
 def queue_email(recipients, subject, message, doctype, docname, **kwargs):
     if not frappe.flags.in_safe_exec:
         frappe.throw("هذه الدالة مخصصة لأتمتة النظام", frappe.PermissionError)
+    # Older Server Scripts used to build large workflow emails (and sometimes
+    # approval/rejection links).  Delivery v2 creates the canonical Frappe
+    # Notification Log and the matching simple email from the document hook.
+    # Silencing the legacy path avoids duplicate and conflicting messages.
+    if frappe.conf.get("redline_delivery_v2"):
+        return
     doc = frappe.get_doc(doctype, docname)
     recipients = [recipients] if isinstance(recipients, str) else recipients
     for recipient in set(recipients or []):
