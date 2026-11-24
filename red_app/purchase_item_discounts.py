@@ -148,3 +148,66 @@ def apply_purchase_item_discounts(doc, method=None):
 			values.discount_percentage if discount_type == PERCENTAGE and discount_value else 0
 		)
 		item.rate = values.effective_unit_cost
+
+
+def build_register_values(doc, item):
+	sign = -1 if getattr(doc, "is_return", 0) or (item.qty or 0) < 0 else 1
+	amended_from_register = None
+	if getattr(doc, "amended_from", None):
+		amended_from_register = frappe.db.get_value(
+			"Purchase Discount Register",
+			{
+				"purchase_invoice": doc.amended_from,
+				"item_code": item.item_code,
+				"source_row_idx": item.idx,
+			},
+			"name",
+		)
+	return {
+		"doctype": "Purchase Discount Register",
+		"company": doc.company,
+		"supplier": doc.supplier,
+		"purchase_invoice": doc.name,
+		"purchase_invoice_item": item.name,
+		"source_row_idx": item.idx,
+		"item_code": item.item_code,
+		"item_name": item.item_name,
+		"warehouse": item.warehouse,
+		"posting_date": doc.posting_date,
+		"currency": doc.currency,
+		"quantity": item.qty,
+		"original_unit_rate": item.custom_original_unit_rate,
+		"original_amount": sign * abs(item.custom_item_gross_amount or 0),
+		"discount_type": item.custom_item_discount_type,
+		"discount_value": item.custom_item_discount_value,
+		"discount_percentage": item.custom_item_discount_percentage,
+		"discount_amount": sign * abs(item.custom_item_discount_amount or 0),
+		"net_amount": sign * abs(item.custom_item_net_amount or 0),
+		"effective_unit_cost": item.custom_effective_unit_cost,
+		"status": "Submitted",
+		"is_return": 1 if sign < 0 else 0,
+		"amended_from_register": amended_from_register,
+	}
+
+
+def sync_discount_registers(doc, method=None):
+	if not is_enabled(doc.company):
+		return
+	for item in doc.items:
+		if not (item.get("custom_item_discount_amount") or 0):
+			continue
+		if frappe.db.exists(
+			"Purchase Discount Register", {"purchase_invoice_item": item.name}
+		):
+			continue
+		frappe.get_doc(build_register_values(doc, item)).insert(ignore_permissions=True)
+
+
+def cancel_discount_registers(doc, method=None):
+	frappe.db.set_value(
+		"Purchase Discount Register",
+		{"purchase_invoice": doc.name},
+		"status",
+		"Cancelled",
+		update_modified=False,
+	)

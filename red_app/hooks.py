@@ -103,6 +103,8 @@ doc_events = {
     "Purchase Invoice": {
         "before_validate": "red_app.purchase_item_discounts.apply_purchase_item_discounts",
         "validate": "red_app.document_controls.validate_purchase_invoice_number",
+        "on_submit": "red_app.purchase_item_discounts.sync_discount_registers",
+        "on_cancel": "red_app.purchase_item_discounts.cancel_discount_registers",
     },
     "Customer": {
         "before_validate": "red_app.workflow_routing.route_document",
