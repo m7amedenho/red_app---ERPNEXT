@@ -185,6 +185,49 @@ def deliver(users, subject, doctype, docname, event_id):
                 reference_doctype=doctype, reference_name=docname, now=False)
 
 
+def on_workflow_action_created(action, method=None):
+    """Notify every user who can act, independently of Workflow email flags.
+
+    Workflow Action is Frappe's canonical representation of "the turn is now
+    yours".  Hooking it keeps this valid for every active Workflow without
+    hard-coding DocTypes or state names.
+    """
+    if action.status != "Open" or not action.reference_doctype or not action.reference_name:
+        return
+
+    from frappe.model.workflow import get_workflow_name
+    from frappe.workflow.doctype.workflow_action.workflow_action import (
+        get_doc_workflow_state,
+        get_next_possible_transitions,
+        get_users_next_action_data,
+    )
+
+    doc = frappe.get_doc(action.reference_doctype, action.reference_name)
+    workflow = get_workflow_name(doc.doctype)
+    if not workflow:
+        return
+    transitions = get_next_possible_transitions(workflow, get_doc_workflow_state(doc), doc)
+    users = list(get_users_next_action_data(transitions, doc))
+    label = DOCTYPE_LABELS.get(doc.doctype, doc.doctype)
+    subject = f"مطلوب إجراء على {label} {doc.name}"
+    schedule(doc, users, subject)
+
+
+def on_workflow_action_updated(action, method=None):
+    """Tell the document owner when a workflow action is completed."""
+    old = action.get_doc_before_save()
+    if action.status != "Completed" or (old and old.status == "Completed"):
+        return
+    if not action.reference_doctype or not action.reference_name:
+        return
+
+    doc = frappe.get_doc(action.reference_doctype, action.reference_name)
+    state = doc.get("workflow_state") or action.workflow_state
+    actor = action.completed_by or doc.modified_by
+    actor_name, actor_role = workflow_actor(actor)
+    schedule(doc, [doc.owner], workflow_subject(doc, state, actor_name, actor_role))
+
+
 def install():
     from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
     create_custom_fields({"Notification Log": [{"fieldname": "custom_delivery_key", "label": "Delivery Key",

@@ -78,6 +78,10 @@ doc_events = {
     "Notification Log": {
         "after_insert": "red_app.fcm.on_notification_log_inserted"
     },
+    "Workflow Action": {
+        "after_insert": "red_app.mobile_notifications.on_workflow_action_created",
+        "on_update": "red_app.mobile_notifications.on_workflow_action_updated",
+    },
     "Sales Order": {
         "before_validate": [
             "red_app.workflow_routing.route_document",

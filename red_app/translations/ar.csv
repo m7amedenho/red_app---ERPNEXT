@@ -40,3 +40,21 @@ yesterday,أمس
 1 year ago,منذ سنة واحدة
 {0} years ago,منذ {0} سنوات
 Inventory Ageing and Expiry,تقرير أعمار المخزون والصلاحية
+Enable Item Purchase Discounts,تفعيل خصومات الموردين على مستوى الصنف
+Item Discount Type,نوع خصم الصنف
+Item Discount Value,قيمة خصم الصنف
+Fixed Amount,مبلغ ثابت
+Percentage,نسبة مئوية
+Original Unit Rate,سعر الوحدة الأصلي
+Item Gross Amount,إجمالي الصنف قبل الخصم
+Item Discount Amount,قيمة خصم الصنف
+Item Discount Percentage,نسبة خصم الصنف
+Item Net Amount,صافي قيمة الصنف
+Effective Unit Cost,تكلفة الوحدة الفعلية
+Purchase Discount Register,سجل خصومات المشتريات
+Purchase Discounts Report,تقرير خصومات الموردين
+Original Amount,الإجمالي الأصلي
+Discount Amount,قيمة الخصم
+Net Amount,صافي القيمة
+Group By,تجميع حسب
+Detail,تفصيلي
