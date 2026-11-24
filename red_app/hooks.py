@@ -9,9 +9,9 @@ fixtures = [
     # ─── Custom Fields ────────────────────────────────────────────────────────
     {"dt": "Custom Field", "filters": [[
         "dt", "in", [
-            "Sales Invoice", "Sales Order", "Purchase Invoice", "Purchase Order",
+            "Sales Invoice", "Sales Order", "Purchase Invoice", "Purchase Invoice Item", "Purchase Order",
             "Payment Entry", "Customer", "Supplier", "Item", "Employee",
-            "Salary Slip", "Journal Entry", "Delivery Note", "Purchase Receipt"
+            "Salary Slip", "Journal Entry", "Delivery Note", "Purchase Receipt", "Company"
         ]
     ]]},
 
@@ -101,6 +101,7 @@ doc_events = {
         "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
     },
     "Purchase Invoice": {
+        "before_validate": "red_app.purchase_item_discounts.apply_purchase_item_discounts",
         "validate": "red_app.document_controls.validate_purchase_invoice_number",
     },
     "Customer": {

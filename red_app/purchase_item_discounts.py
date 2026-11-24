@@ -12,6 +12,90 @@ from red_app.purchase_item_discount_calculator import (
 ENABLE_FIELD = "custom_enable_item_purchase_discount"
 
 
+def get_custom_fields():
+	return {
+		"Company": [
+			{
+				"fieldname": ENABLE_FIELD,
+				"label": "Enable Item Purchase Discounts",
+				"fieldtype": "Check",
+				"default": "0",
+				"insert_after": "default_discount_account",
+				"description": "Enable fixed-total or percentage supplier discounts per Purchase Invoice item.",
+			}
+		],
+		"Purchase Invoice Item": [
+			{
+				"fieldname": "custom_item_discount_type",
+				"label": "Item Discount Type",
+				"fieldtype": "Select",
+				"options": "\nFixed Amount\nPercentage",
+				"insert_after": "discount_amount",
+			},
+			{
+				"fieldname": "custom_item_discount_value",
+				"label": "Item Discount Value",
+				"fieldtype": "Currency",
+				"options": "currency",
+				"insert_after": "custom_item_discount_type",
+			},
+			{
+				"fieldname": "custom_original_unit_rate",
+				"label": "Original Unit Rate",
+				"fieldtype": "Currency",
+				"options": "currency",
+				"read_only": 1,
+				"insert_after": "custom_item_discount_value",
+			},
+			{
+				"fieldname": "custom_item_gross_amount",
+				"label": "Item Gross Amount",
+				"fieldtype": "Currency",
+				"options": "currency",
+				"read_only": 1,
+				"insert_after": "custom_original_unit_rate",
+			},
+			{
+				"fieldname": "custom_item_discount_amount",
+				"label": "Item Discount Amount",
+				"fieldtype": "Currency",
+				"options": "currency",
+				"read_only": 1,
+				"insert_after": "custom_item_gross_amount",
+			},
+			{
+				"fieldname": "custom_item_discount_percentage",
+				"label": "Item Discount Percentage",
+				"fieldtype": "Percent",
+				"read_only": 1,
+				"insert_after": "custom_item_discount_amount",
+			},
+			{
+				"fieldname": "custom_item_net_amount",
+				"label": "Item Net Amount",
+				"fieldtype": "Currency",
+				"options": "currency",
+				"read_only": 1,
+				"insert_after": "custom_item_discount_percentage",
+			},
+			{
+				"fieldname": "custom_effective_unit_cost",
+				"label": "Effective Unit Cost",
+				"fieldtype": "Currency",
+				"options": "currency",
+				"read_only": 1,
+				"insert_after": "custom_item_net_amount",
+			},
+		],
+	}
+
+
+def install():
+	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
+	create_custom_fields(get_custom_fields(), update=True)
+
+
 def is_enabled(company):
 	return bool(company and frappe.get_cached_value("Company", company, ENABLE_FIELD))
 

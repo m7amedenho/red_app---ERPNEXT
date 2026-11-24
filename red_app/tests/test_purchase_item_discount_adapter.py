@@ -141,6 +141,34 @@ class TestPurchaseItemDiscountAdapter(unittest.TestCase):
 		adapter.apply_purchase_item_discounts(Doc(row))
 		self.assertEqual(row, before)
 
+	def test_installer_defines_company_gate_and_all_row_fields(self):
+		adapter = load_adapter(self.frappe)
+		fields = adapter.get_custom_fields()
+		self.assertEqual(
+			[field["fieldname"] for field in fields["Company"]],
+			["custom_enable_item_purchase_discount"],
+		)
+		self.assertEqual(
+			{field["fieldname"] for field in fields["Purchase Invoice Item"]},
+			{
+				"custom_item_discount_type",
+				"custom_item_discount_value",
+				"custom_original_unit_rate",
+				"custom_item_gross_amount",
+				"custom_item_discount_amount",
+				"custom_item_discount_percentage",
+				"custom_item_net_amount",
+				"custom_effective_unit_cost",
+			},
+		)
+		calculated = {
+			field["fieldname"]: field
+			for field in fields["Purchase Invoice Item"]
+			if field["fieldname"].startswith("custom_item_")
+			and field["fieldname"] not in {"custom_item_discount_type", "custom_item_discount_value"}
+		}
+		self.assertTrue(all(field.get("read_only") for field in calculated.values()))
+
 
 if __name__ == "__main__":
 	unittest.main()
