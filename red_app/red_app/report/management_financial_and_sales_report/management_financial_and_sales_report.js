@@ -95,7 +95,7 @@
                     const warehouse = report.get_filter_value("warehouse");
                     const overdueOnly = report.get_filter_value("overdue_only");
                     const accepts = {
-                        customer: ["Accounts Receivable", "Gross Profit"],
+                        customer: ["Accounts Receivable"],
                         supplier: ["Accounts Payable"],
                         salesperson: ["Gross Profit"],
                         warehouse: ["Stock Balance"],
@@ -124,7 +124,7 @@
                         Object.assign(filters, {from_date, to_date});
                         if (route === "Gross Profit") {
                             Object.assign(filters, {
-                                group_by: "Invoice", customer, sales_person: salesperson,
+                                group_by: "Invoice", sales_person: salesperson,
                             });
                         }
                     }
