@@ -16,13 +16,15 @@ fixtures = [
     ]]},
 
     # ─── Property Setters ─────────────────────────────────────────────────────
-    {"dt": "Property Setter", "filters": [[
+    {"dt": "Property Setter", "or_filters": [[
         "doc_type", "in", [
             "Sales Invoice", "Sales Order", "Purchase Invoice", "Purchase Order",
             "Payment Entry", "Customer", "Supplier", "Item", "Employee",
             "Salary Slip", "Journal Entry", "Delivery Note", "Purchase Receipt",
             "POS Invoice", "Quotation", "Stock Reconciliation"
         ]
+    ], [
+        "name", "in", ["Sales Invoice Item-discount_account-hidden", "Sales Invoice Item-discount_account-mandatory_depends_on"]
     ]]},
 
 # ─── Client Scripts ───────────────────────────────────────────────────────

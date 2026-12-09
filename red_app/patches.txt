@@ -8,3 +8,4 @@ red_app.patches.fix_treasury_mode_of_payment
 red_app.patches.enable_item_uom_filter
 red_app.patches.fix_five_liter_uom_factors
 red_app.patches.normalize_item_package_uoms
+red_app.patches.allow_fractional_pesticide_uoms
