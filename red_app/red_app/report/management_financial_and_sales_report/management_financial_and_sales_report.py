@@ -51,7 +51,13 @@ def execute(filters=None):
     message = "الأرصدة حتى تاريخ النهاية. المبيعات والأرباح عن الفترة. فلاتر العميل والمورد والمندوب والمخزن تخص أقسامها."
     if not report.rows:
         message += " لا توجد حركات مطابقة للفلاتر."
-    return get_columns(), report.rows, message, chart, report.summary, 1
+    core_columns = {"section", "label", "detail", "amount", "reference"}
+    columns = [
+        column for column in get_columns()
+        if column["fieldname"] in core_columns
+        or any(row.get(column["fieldname"]) is not None for row in report.rows)
+    ]
+    return columns, report.rows, message, chart, report.summary, 1
 
 
 class ManagementReport:
@@ -131,8 +137,8 @@ class ManagementReport:
             balances.append((late, balance, unknown, name, key, docs))
         balances.sort(key=lambda entry: (-entry[0], -entry[1], entry[3]))
         self.total(f"صافي {SECTIONS[section]}", sum(row[1] for row in balances))
-        self.total(f"متأخر — {SECTIONS[section]}", sum(row[0] for row in balances))
-        self.total(f"استحقاق غير مؤكد — {SECTIONS[section]}", sum(row[2] for row in balances))
+        self.total(f"متأخر · {SECTIONS[section]}", sum(row[0] for row in balances))
+        self.total(f"استحقاق غير مؤكد · {SECTIONS[section]}", sum(row[2] for row in balances))
         top = [row for row in balances if row[0] > 0][:10]
         if top:
             self.chart(section, [row[3] for row in top], ("المبلغ المتأخر", [row[0] for row in top]))
@@ -367,8 +373,8 @@ class ManagementReport:
         ledger = sum(row.total for row in self.get_position()
                      if not row.metadata.is_group
                      and row.metadata.account_type in ("Fixed Asset", "Accumulated Depreciation"))
-        self.total("صافي الأصول الثابتة — الدفاتر", ledger)
-        self.total("صافي الأصول الثابتة — السجل", book)
+        self.total("صافي الأصول الثابتة · الدفاتر", ledger)
+        self.total("صافي الأصول الثابتة · السجل", book)
         self.total("فرق مطابقة الأصول الثابتة", ledger - book)
         groups = defaultdict(float)
         for row in records:
@@ -431,13 +437,13 @@ def get_columns():
     fields = [
         ("section", "القسم", "Data", 170),
         ("label", "البيان", "Data", 245),
-        ("detail", "التفاصيل", "Data", 290),
-        ("voucher_type", "نوع المستند", "Link", 135, "DocType"),
-        ("reference", "المرجع", "Dynamic Link", 175, "voucher_type"),
-        ("posting_date", "التاريخ", "Date", 105),
-        ("due_date", "تاريخ الاستحقاق", "Date", 110),
         ("amount", "القيمة", "Currency", 135, "currency"),
         ("overdue", "المتأخر", "Currency", 130, "currency"),
+        ("detail", "التفاصيل", "Data", 290),
+        ("reference", "المرجع", "Dynamic Link", 175, "voucher_type"),
+        ("voucher_type", "نوع المستند", "Link", 135, "DocType"),
+        ("posting_date", "التاريخ", "Date", 105),
+        ("due_date", "تاريخ الاستحقاق", "Date", 110),
         ("late_days", "أيام التأخير", "Int", 100),
         ("auxiliary", "قيمة إضافية", "Currency", 130, "currency"),
         ("depreciation", "الإهلاك المتراكم", "Currency", 135, "currency"),

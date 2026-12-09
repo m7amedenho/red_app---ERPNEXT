@@ -1,5 +1,7 @@
 (() => {
     const managementReportName = "Management Financial and Sales Report";
+    const reportTitle = "تقرير الإدارة الشامل";
+    const stylesheet = "/assets/red_app/css/management_financial_report.css";
     const sectionFilters = [
         ["customers", "مديونيات العملاء", 1],
         ["suppliers", "مستحقات الموردين", 1],
@@ -11,6 +13,13 @@
     ];
     const chartSections = [["auto", "تلقائي"], ...sectionFilters];
     const chartFilterLabels = chartSections.map(([, label]) => label);
+
+    function addHeading(target, title, detail) {
+        const heading = $('<div class="management-section-heading">');
+        heading.append($("<h2>").text(title));
+        if (detail) heading.append($("<span>").text(detail));
+        heading.insertBefore(target);
+    }
 
     frappe.query_reports[managementReportName] = {
         separate_check_filters: true,
@@ -62,7 +71,8 @@
         ],
 
         onload(report) {
-            report.page.set_title("تقرير الإدارة الشامل — المركز المالي وأداء المبيعات");
+            report.page.set_title(reportTitle);
+            frappe.require(stylesheet);
             const sources = [
                 ["كشف أعمار ديون العملاء", "Accounts Receivable", "report_date"],
                 ["كشف أعمار مستحقات الموردين", "Accounts Payable", "report_date"],
@@ -92,16 +102,29 @@
                         Object.assign(filters, {from_date, to_date, warehouse: report.get_filter_value("warehouse")});
                     } else {
                         Object.assign(filters, {from_date, to_date});
-                    if (route === "Gross Profit") filters.group_by = "Invoice";
+                        if (route === "Gross Profit") filters.group_by = "Invoice";
                     }
                     frappe.set_route("query-report", route, filters);
                 }, "التقارير الأصلية");
             }
         },
 
+        after_refresh(report) {
+            report.page.main.find(".management-section-heading").remove();
+            report.page.set_title(reportTitle);
+            if (!report.data?.length) return;
+            if (report.chart_options?.data?.labels?.length && report.$chart.is(":visible")) {
+                addHeading(report.$chart, "المخطط", report.chart_options.data.datasets[0]?.name);
+            }
+            addHeading(report.$report, "تفاصيل التقرير", `${report.data.length.toLocaleString(frappe.boot.lang)} صف`);
+        },
+
         formatter(value, row, column, data, defaultFormatter) {
             const rendered = defaultFormatter(value, row, column, data);
-            return data?.is_summary && ["label", "amount", "overdue"].includes(column.fieldname)
+            if (column.fieldname === "overdue" && Number(value) > 0) {
+                return `<span class="management-overdue">${rendered}</span>`;
+            }
+            return data?.is_summary && ["label", "amount"].includes(column.fieldname)
                 ? `<strong>${rendered}</strong>`
                 : rendered;
         },

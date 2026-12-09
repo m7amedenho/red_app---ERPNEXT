@@ -41,4 +41,45 @@ def install():
     workspace.content = json.dumps(blocks + content, ensure_ascii=False)
     workspace.save(ignore_permissions=True)
     frappe.clear_cache(doctype="Workspace")
-    return {"shortcuts": len(blocks)}
+    return {"shortcuts": len(blocks), "management_report_sidebar": install_report_sidebar()}
+
+
+def install_report_sidebar():
+    """Place the management report under Reports in Nahda's Accounts sidebar."""
+    if frappe.local.site != "nahda.alexasfor.com":
+        return False
+
+    from frappe.desk.doctype.custom_sidebar.custom_sidebar import (
+        get_site_sidebar_layer,
+        save_site_sidebar,
+    )
+
+    report = "Management Financial and Sales Report"
+    if not frappe.db.exists("Report", report):
+        return False
+
+    items = get_site_sidebar_layer("Accounts")
+    for item in items:
+        if item.get("link_type") == "Report" and item.get("link_to") == report:
+            if item.get("added") and item.get("open_in_new_tab"):
+                item["open_in_new_tab"] = 0
+                save_site_sidebar("Accounts", items)
+                return True
+            return False
+
+    reports_section = next(
+        (i for i, item in enumerate(items) if item.get("type") == "Section Break" and item.get("label") == "Reports"),
+        None,
+    )
+    index = len(items) if reports_section is None else reports_section + 1
+    items.insert(index, {
+        "type": "Link",
+        "label": "تقرير الإدارة الشامل",
+        "link_type": "Report",
+        "link_to": report,
+        "child": int(reports_section is not None),
+        "added": 1,
+        "open_in_new_tab": 0,
+    })
+    save_site_sidebar("Accounts", items)
+    return True
