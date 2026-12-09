@@ -22,6 +22,15 @@ SECTIONS = {
     "stock": "المخزون",
 }
 
+# A detailed filter only applies to sections that can be calculated at that granularity.
+FILTER_SECTIONS = {
+    "customer": {"customers", "performance"},
+    "supplier": {"suppliers"},
+    "sales_person": {"performance"},
+    "warehouse": {"stock"},
+    "overdue_only": {"customers"},
+}
+
 
 def execute(filters=None):
     filters = frappe._dict(filters or {})
@@ -39,16 +48,32 @@ def execute(filters=None):
     filters.to_date = getdate(filters.to_date)
     if filters.from_date > filters.to_date:
         frappe.throw("تاريخ البداية لازم يكون قبل تاريخ النهاية أو يساويه.")
-    selected = [key for key in SECTIONS if cint(filters.get(key))]
+    selected = {key for key in SECTIONS if cint(filters.get(key))}
+    applicable = set(SECTIONS)
+    for fieldname, sections in FILTER_SECTIONS.items():
+        value = filters.get(fieldname)
+        active = cint(value) if fieldname == "overdue_only" else bool(value)
+        if active:
+            applicable.intersection_update(sections)
+    if not applicable:
+        return get_columns(), [], "الفلاتر دي تخص أقسام مختلفة. امسح الفلتر اللي مش محتاجه.", None, [], 1
     if not selected:
-        return get_columns(), [], "اختار قسم واحد على الأقل."
+        return get_columns(), [], "اختار قسم واحد على الأقل.", None, [], 1
 
+    scoped = applicable != set(SECTIONS)
+    visible = selected & applicable
+    if scoped and not visible:
+        visible = applicable
     report = ManagementReport(filters, company.default_currency)
-    for key in selected:
-        getattr(report, key)()
+    for key in SECTIONS:
+        if key in visible:
+            getattr(report, key)()
     chart_key = next((key for key, label in SECTIONS.items() if label == filters.chart_section), None)
     chart = report.charts.get(chart_key) or next(iter(report.charts.values()), None)
-    message = "الأرصدة حتى تاريخ النهاية. المبيعات والأرباح عن الفترة. فلاتر العميل والمورد والمندوب والمخزن تخص أقسامها."
+    message = "الأرصدة حتى تاريخ النهاية. المبيعات والأرباح عن الفترة."
+    if scoped:
+        shown = "، ".join(label for key, label in SECTIONS.items() if key in visible)
+        message += f" الأقسام المطابقة للفلاتر: {shown}."
     if not report.rows:
         message += " لا توجد حركات مطابقة للفلاتر."
     core_columns = {"section", "label", "detail", "amount", "reference"}
@@ -136,6 +161,9 @@ class ManagementReport:
             name = docs[0].get(f"{party_type.lower()}_name") or key
             balances.append((late, balance, unknown, name, key, docs))
         balances.sort(key=lambda entry: (-entry[0], -entry[1], entry[3]))
+        overdue_only = section == "customers" and cint(self.filters.overdue_only)
+        if overdue_only:
+            balances = [row for row in balances if row[0] > 0]
         self.total(f"صافي {SECTIONS[section]}", sum(row[1] for row in balances))
         self.total(f"متأخر · {SECTIONS[section]}", sum(row[0] for row in balances))
         self.total(f"استحقاق غير مؤكد · {SECTIONS[section]}", sum(row[2] for row in balances))
@@ -146,8 +174,6 @@ class ManagementReport:
             top = sorted(balances, key=lambda entry: -abs(entry[1]))[:10]
             self.chart(section, [row[3] for row in top], ("صافي الرصيد", [row[1] for row in top]))
         for late, balance, unknown, name, key, docs in balances:
-            if section == "customers" and cint(self.filters.overdue_only) and not late:
-                continue
             self.row(
                 section, name, voucher_type=party_type, reference=key, amount=balance, overdue=late,
                 auxiliary=unknown, detail="إجمالي الطرف · القيمة الإضافية هي الرصيد غير مؤكد الاستحقاق", is_summary=1,
@@ -155,7 +181,7 @@ class ManagementReport:
             )
             if cint(self.filters.show_documents):
                 for row in sorted(docs, key=lambda entry: (-entry.overdue, entry.posting_date)):
-                    if section == "customers" and cint(self.filters.overdue_only) and not row.overdue:
+                    if overdue_only and not row.overdue:
                         continue
                     self.row(
                         section, name, detail=row.status, voucher_type=row.voucher_type, reference=row.voucher_no,

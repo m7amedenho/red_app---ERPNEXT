@@ -89,8 +89,28 @@
                     const to_date = report.get_filter_value("to_date");
                     const from_date = report.get_filter_value("from_date");
                     const filters = {company};
+                    const customer = report.get_filter_value("customer");
+                    const supplier = report.get_filter_value("supplier");
+                    const salesperson = report.get_filter_value("sales_person");
+                    const warehouse = report.get_filter_value("warehouse");
+                    const overdueOnly = report.get_filter_value("overdue_only");
+                    const accepts = {
+                        customer: ["Accounts Receivable", "Gross Profit"],
+                        supplier: ["Accounts Payable"],
+                        salesperson: ["Gross Profit"],
+                        warehouse: ["Stock Balance"],
+                    };
+                    const parties = {customer, supplier, salesperson, warehouse};
+                    if (overdueOnly || Object.entries(parties).some(
+                        ([key, value]) => value && !accepts[key].includes(route)
+                    )) {
+                        frappe.msgprint("التقرير الأصلي ده ما بيدعمش كل الفلاتر المختارة. التفاصيل المطابقة موجودة هنا.");
+                        return;
+                    }
                     if (mode === "report_date") {
                         Object.assign(filters, {report_date: to_date, ageing_based_on: "Due Date"});
+                        if (customer) Object.assign(filters, {party_type: "Customer", party: [customer]});
+                        if (supplier) Object.assign(filters, {party_type: "Supplier", party: [supplier]});
                     } else if (mode === "financial") {
                         Object.assign(filters, {
                             filter_based_on: "Date Range", period_start_date: from_date,
@@ -102,7 +122,11 @@
                         Object.assign(filters, {from_date, to_date, warehouse: report.get_filter_value("warehouse")});
                     } else {
                         Object.assign(filters, {from_date, to_date});
-                        if (route === "Gross Profit") filters.group_by = "Invoice";
+                        if (route === "Gross Profit") {
+                            Object.assign(filters, {
+                                group_by: "Invoice", customer, sales_person: salesperson,
+                            });
+                        }
                     }
                     frappe.set_route("query-report", route, filters);
                 }, "التقارير الأصلية");
@@ -112,7 +136,10 @@
         after_refresh(report) {
             report.page.main.find(".management-section-heading").remove();
             report.page.set_title(reportTitle);
-            if (!report.data?.length) return;
+            if (!report.data?.length) {
+                report.$chart.hide();
+                return;
+            }
             if (report.chart_options?.data?.labels?.length && report.$chart.is(":visible")) {
                 addHeading(report.$chart, "المخطط", report.chart_options.data.datasets[0]?.name);
             }
