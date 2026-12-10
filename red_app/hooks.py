@@ -76,6 +76,9 @@ doctype_js = {
 }
 
 
+page_js = {"query-report": "public/js/report_customer_titles.js"}
+
+
 doc_events = {
     "Notification Log": {
         "after_insert": "red_app.fcm.on_notification_log_inserted"
