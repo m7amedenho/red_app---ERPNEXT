@@ -76,7 +76,7 @@ doctype_js = {
 }
 
 
-page_js = {"query-report": "public/js/report_customer_titles.js"}
+app_include_js = ["/assets/red_app/js/report_customer_titles.js?v=1"]
 
 
 doc_events = {
