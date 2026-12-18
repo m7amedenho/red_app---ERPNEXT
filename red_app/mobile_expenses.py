@@ -15,7 +15,7 @@ def record_expense(payload):
         frappe.throw("بيانات المصروف غير صالحة")
     user = frappe.session.user
     roles = set(frappe.get_roles(user))
-    if user == "Guest" or not roles.intersection({"WF - Sales Rep", "Field Sales Rep", "WF - Region Manager", "WF - General Manager", "System Manager"}):
+    if user == "Guest" or not roles.intersection({"WF - Sales Rep", "Field Sales Rep", "Region Manager", "WF - Region Manager", "WF - General Manager", "System Manager"}):
         frappe.throw("ليس لديك صلاحية تسجيل مصروف من التطبيق", frappe.PermissionError)
     key = str(data.get("requestId", ""))
     if not re.fullmatch(r"[a-f0-9]{48}", key):
@@ -35,6 +35,10 @@ def record_expense(payload):
     sales_person = frappe.db.get_value("Sales Person", {"custom_user": user, "enabled": 1}, "name")
     if not sales_person:
         frappe.throw("لا يوجد مندوب مرتبط بحسابك؛ راجع الإدارة")
+    if frappe.db.get_value("Sales Person", sales_person, "is_group"):
+        if not roles.intersection({"Region Manager","WF - Region Manager","WF - General Manager","System Manager"}):
+            frappe.throw("سجل المندوب تجميعي. راجع الإدارة")
+        sales_person = None
     company = frappe.get_cached_doc("Company", employee.company)
     amount = flt(data.get("amount"))
     if not math.isfinite(amount) or amount <= 0:
@@ -87,6 +91,8 @@ def record_expense(payload):
                           "cost_center": company.cost_center}],
         })
         # Unique request field serializes concurrent retries at insert time.
+        from red_app.field_operations import set_expense_approver
+        set_expense_approver(claim)
         claim.insert(ignore_permissions=True)
         if data.get("licensePlate"):
             stage = "اعتماد سجل السيارة"
@@ -104,8 +110,11 @@ def record_expense(payload):
                 "odometer": odometer, "last_odometer": vehicle.last_odometer,
             })
             if data.get("type") == "Fuel":
-                log.fuel_qty = 1
-                log.price = amount
+                quantity = flt(data.get("fuelQty"))
+                if not math.isfinite(quantity) or quantity <= 0:
+                    frappe.throw("أدخل كمية وقود صحيحة")
+                log.fuel_qty = quantity
+                log.price = amount / quantity
             else:
                 details = data.get("serviceDetail") or []
                 if len(details) != 1:

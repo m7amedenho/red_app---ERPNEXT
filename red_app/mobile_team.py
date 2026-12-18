@@ -58,13 +58,14 @@ def dashboard(month=None):
             where company=%(company)s and docstatus=1 and posting_date >= %(start)s
             and posting_date < %(end)s and (`المندوب`=%(rep)s or
                 (coalesce(`المندوب`,'')='' and employee=%(employee)s))""", params)
-        # Attribution is explicit sales-team assignment, with territory as fallback.
-        customers = frappe.db.sql("""select distinct c.name from `tabCustomer` c
-            where exists (select 1 from `tabSales Team` st where st.parent=c.name
-                and st.parenttype='Customer' and st.sales_person=%(rep)s)
-            or (not exists (select 1 from `tabSales Team` st where st.parent=c.name
-                and st.parenttype='Customer') and exists (select 1 from `tabTerritory` t
-                where t.name=c.territory and t.custom_sales_person=%(rep)s))""", params, pluck=True)
+        # Attribute a customer once. Current territory wins after a transfer.
+        customers = frappe.db.sql("""select c.name from tabCustomer c
+            join tabTerritory t on t.name=c.territory
+            where t.custom_sales_person=%(rep)s or
+            (coalesce(t.custom_sales_person,'')='' and
+              (select count(*) from `tabSales Team` s where s.parent=c.name and s.parenttype='Customer')=1
+              and exists (select 1 from `tabSales Team` st where st.parent=c.name and st.parenttype='Customer'
+                             and st.sales_person=%(rep)s))""",params,pluck=True)
         collections = debt = 0
         if customers:
             params["customers"] = tuple(customers)

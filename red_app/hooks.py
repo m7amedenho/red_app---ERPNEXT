@@ -84,8 +84,8 @@ doc_events = {
         "after_insert": "red_app.fcm.on_notification_log_inserted"
     },
     "Workflow Action": {
-        "after_insert": "red_app.mobile_notifications.on_workflow_action_created",
-        "on_update": "red_app.mobile_notifications.on_workflow_action_updated",
+        "after_insert": "red_app.field_delivery.action_created",
+        "on_update": "red_app.field_delivery.action_updated",
     },
     "Sales Order": {
         "before_validate": [
@@ -93,8 +93,8 @@ doc_events = {
             "red_app.location_map.sync_location",
         ],
         "validate": "red_app.sales_team.ensure_sales_team",
-        "on_update": "red_app.mobile_notifications.on_document_updated",
-        "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
+        "on_update": "red_app.field_delivery.updated",
+        "on_update_after_submit": "red_app.field_delivery.updated",
     },
     "Sales Invoice": {
         "before_validate": [
@@ -106,8 +106,8 @@ doc_events = {
             "red_app.document_controls.validate_paper_invoice_number",
             "red_app.document_controls.validate_customer_credit_policy",
         ],
-        "on_update": "red_app.mobile_notifications.on_document_updated",
-        "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
+        "on_update": "red_app.field_delivery.updated",
+        "on_update_after_submit": "red_app.field_delivery.updated",
     },
     "Purchase Invoice": {
         "before_validate": "red_app.purchase_item_discounts.apply_purchase_item_discounts",
@@ -122,7 +122,7 @@ doc_events = {
             "red_app.office_customer_access.share_customer_with_offices",
         ],
         "validate": "red_app.customer_workflow.sync_disabled",
-        "on_update": "red_app.mobile_notifications.on_document_updated",
+        "on_update": "red_app.field_delivery.updated",
     },
     "User": {
         "after_insert": "red_app.office_customer_access.share_existing_customers_with_offices",
@@ -130,8 +130,8 @@ doc_events = {
     },
     "Material Request": {
         "before_validate": "red_app.workflow_routing.route_document",
-        "on_update": "red_app.mobile_notifications.on_document_updated",
-        "on_update_after_submit": "red_app.mobile_notifications.on_document_updated",
+        "on_update": "red_app.field_delivery.updated",
+        "on_update_after_submit": "red_app.field_delivery.updated",
     },
     "Issue": {
         "on_update": "red_app.issue_notifications.notify_issue_updated"
@@ -145,7 +145,7 @@ doc_events = {
 }
 
 doc_events.update({
-    "Stock Entry": {"on_submit": "red_app.mobile_notifications.on_stock_submitted"},
+    "Stock Entry": {"on_submit": "red_app.field_delivery.stock_submitted"},
 })
 permission_query_conditions = {"Expense Claim": "red_app.mobile_permissions.expense_query"}
 has_permission = {"Expense Claim": "red_app.mobile_permissions.expense_permission"}
@@ -158,3 +158,13 @@ override_whitelisted_methods = {
 
 permission_query_conditions.setdefault('Customer', 'red_app.customer_visibility.customer_query')
 has_permission.setdefault('Customer', 'red_app.customer_visibility.customer_has_permission')
+
+# Field staff may only read their assigned vehicle and its logs.
+has_permission["Vehicle"] = "red_app.field_vehicle_access.vehicle_permission"
+has_permission["Vehicle Log"] = "red_app.field_vehicle_access.vehicle_permission"
+permission_query_conditions["Vehicle Log"] = "red_app.field_vehicle_access.log_query"
+
+before_request = ["red_app.field_operations.guard_desk"]
+doc_events.setdefault("Customer Visit", {})["before_insert"] = "red_app.field_operations.before_visit"
+permission_query_conditions["Customer"] = "red_app.field_operations.customer_query"
+has_permission["Customer"] = "red_app.field_operations.customer_permission"

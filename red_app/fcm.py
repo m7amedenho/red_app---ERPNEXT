@@ -96,7 +96,8 @@ def _send(user, title, body, doctype=None, docname=None, event_id=None):
                     notification=messaging.AndroidNotification(
                         tag=event_id,
                         icon="ic_notification",
-                        channel_id="redline_updates_v2",
+                        channel_id=("redline_action" if title.startswith(("عليك الدور","مطلوب تعديل منك"))
+                                    else "redline_info" if " • " in title else "redline_updates_v2"),
                     )
                 ),
             )

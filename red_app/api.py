@@ -113,6 +113,9 @@ def get_document_activity(doctype, name):
 
 @frappe.whitelist()
 def get_pending_transfers(sales_person):
+    from red_app.field_operations import validate_transfer, SITE
+    if frappe.local.site==SITE:
+        validate_transfer(sales_person)
     entries = frappe.get_all(
         "Stock Entry",
         filters=[
@@ -121,7 +124,7 @@ def get_pending_transfers(sales_person):
             ["docstatus", "=", 1],
         ],
         fields=["name", "posting_date", "to_warehouse"],
-        limit_page_length=50,
+        limit_page_length=0,
         ignore_permissions=True,
         order_by="posting_date desc, modified desc",
     )
@@ -338,6 +341,15 @@ def confirm_material_receipt(stock_entry_name, items=None):
     return doc.name
 
 def notify_receipt_roles(doc, source_name):
+    from red_app.field_operations import SITE
+    if frappe.local.site==SITE:
+        source=frappe.get_doc("Stock Entry",source_name)
+        from red_app.field_delivery import close_receipt
+        close_receipt(source)
+        if source.owner and source.owner!=frappe.session.user and frappe.has_permission("Stock Entry","read",source,user=source.owner):
+            from red_app.field_delivery import receipt_notice
+            receipt_notice(source)
+        return
     roles = ["Stock Manager", "Accounts Manager"]
     users_to_notify = set()
     
@@ -381,6 +393,9 @@ def notify_receipt_roles(doc, source_name):
 
 @frappe.whitelist()
 def get_completed_transfers(sales_person):
+    from red_app.field_operations import validate_transfer, SITE
+    if frappe.local.site==SITE:
+        validate_transfer(sales_person)
     entries = frappe.get_all(
         "Stock Entry",
         filters=[
@@ -389,7 +404,7 @@ def get_completed_transfers(sales_person):
             ["docstatus", "=", 1],
         ],
         fields=["name", "posting_date", "to_warehouse"],
-        limit_page_length=50,
+        limit_page_length=0,
         ignore_permissions=True,
         order_by="posting_date desc, modified desc",
     )
