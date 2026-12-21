@@ -26,8 +26,12 @@ def register_device(token):
     if frappe.db.exists("Mobile Push Device", key):
         frappe.db.set_value("Mobile Push Device", key, {"user": frappe.session.user, "token": token})
     else:
-        frappe.get_doc({"doctype": "Mobile Push Device", "name": key,
-            "user": frappe.session.user, "token": token}).insert(ignore_permissions=True)
+        try:
+            frappe.get_doc({"doctype": "Mobile Push Device", "name": key,
+                "user": frappe.session.user, "token": token}).insert(ignore_permissions=True)
+        except frappe.DuplicateEntryError:
+            # Two concurrent registrations of the same token: the other one won.
+            frappe.db.set_value("Mobile Push Device", key, {"user": frappe.session.user, "token": token})
     return {"registered": True}
 
 
@@ -96,7 +100,8 @@ def _send(user, title, body, doctype=None, docname=None, event_id=None):
                     notification=messaging.AndroidNotification(
                         tag=event_id,
                         icon="ic_notification",
-                        channel_id="redline_updates_v2",
+                        channel_id=("redline_action" if title.startswith(("عليك الدور","مطلوب تعديل منك"))
+                                    else "redline_info" if " • " in title else "redline_updates_v2"),
                     )
                 ),
             )

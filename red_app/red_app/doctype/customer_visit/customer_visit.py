@@ -8,7 +8,7 @@ from frappe.model.document import Document
 
 class CustomerVisit(Document):
 	def validate(self):
-		allowed = {"بيع", "تحصيل", "تنشيط", "متابعة"}
+		allowed = {"زيارة", "بيع", "تحصيل", "تنشيط", "متابعة"}
 		if self.visit_type not in allowed:
 			frappe.throw(_("نوع الزيارة غير صحيح"))
 		if self.reference_name and not self.reference_doctype:

@@ -106,7 +106,7 @@ def _set_docfield_property(doctype, fieldname, property_name, value, property_ty
 
 def validate_paper_invoice_number(doc, method=None):
     """Enforce the paper number for Desk, API and mobile-created invoices."""
-    value = (doc.get(PAPER_INVOICE_FIELD) or "").strip()
+    value = (doc.get(PAPER_INVOICE_FIELD) or "").strip() or _opening_default_number(doc)
     if not value:
         frappe.throw(_("Paper Invoice Number is required."))
 
@@ -116,6 +116,8 @@ def validate_paper_invoice_number(doc, method=None):
         {
             PAPER_INVOICE_FIELD: value,
             "name": ["!=", doc.name or ""],
+            # A cancelled invoice frees its number, so amending it can reuse the number.
+            "docstatus": ["!=", 2],
         },
         "name",
     )
@@ -127,9 +129,19 @@ def validate_paper_invoice_number(doc, method=None):
         )
 
 
+def _opening_default_number(doc):
+    """Opening invoices (e.g. from the Opening Invoice Creation Tool) carry no paper or
+    supplier number: number them after the invoice itself, which is already unique."""
+    if doc.get("is_opening") != "Yes":
+        return ""
+    # On insert Frappe names the document before validate runs; skip unsaved "new-..." drafts.
+    name = str(doc.name or "")
+    return "" if not name or name.startswith("new-") else name
+
+
 def validate_purchase_invoice_number(doc, method=None):
     """Require a supplier invoice number and keep it globally unique."""
-    value = (doc.get(PURCHASE_INVOICE_NUMBER_FIELD) or "").strip()
+    value = (doc.get(PURCHASE_INVOICE_NUMBER_FIELD) or "").strip() or _opening_default_number(doc)
     if not value:
         frappe.throw(_("Supplier Invoice Number is required."))
 
@@ -139,6 +151,8 @@ def validate_purchase_invoice_number(doc, method=None):
         {
             PURCHASE_INVOICE_NUMBER_FIELD: value,
             "name": ["!=", doc.name or ""],
+            # A cancelled invoice frees its number, so amending it can reuse the number.
+            "docstatus": ["!=", 2],
         },
         "name",
     )
@@ -153,6 +167,9 @@ def validate_purchase_invoice_number(doc, method=None):
 def validate_customer_credit_policy(doc, method=None):
     """Reject invoices that create debt when the customer has no positive credit limit."""
     if doc.get("is_return") or not doc.get("customer") or not doc.get("company"):
+        return
+    # Opening invoices carry balances that already exist; they are not new credit sales.
+    if doc.get("is_opening") == "Yes":
         return
 
     unpaid_amount = _get_unpaid_base_amount(doc)
