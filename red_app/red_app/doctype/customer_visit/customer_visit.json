@@ -48,7 +48,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "نوع الزيارة",
-   "options": "بيع\nتحصيل\nتنشيط\nمتابعة",
+   "options": "متابعة\nتنشيط\nتجارب\nتحصيل\nبيع",
    "reqd": 1
   },
   {

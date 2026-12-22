@@ -34,13 +34,32 @@ def guard_desk():
         return
     if not field_user(frappe.session.user):
         return
+    csrf_token = frappe.sessions.get_csrf_token()
     html = """<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Red ERP</title><body style="font:18px sans-serif;text-align:center;margin:15vh auto">
+    <title>Red ERP</title><style>
+    body{font:18px sans-serif;text-align:center;margin:15vh auto;padding:0 16px;max-width:420px}
+    a,button{display:block;box-sizing:border-box;width:100%;margin:12px 0;padding:12px;border-radius:8px;
+    font:inherit;text-decoration:none;cursor:pointer}
+    a{background:#b91c1c;border:1px solid #b91c1c;color:#fff}
+    button{background:#fff;border:1px solid #999;color:#222}
+    #error{color:#b91c1c}</style><body>
     <h1>Red ERP</h1><p>حسابك مخصص لتطبيق الموبايل.</p>
     <a href="redapp://home">فتح التطبيق</a>
-    <p>لو التطبيق غير مثبت، اطلب نسخة الشركة من المكتب.</p>
-    <script>if (/Android/i.test(navigator.userAgent)) location.href='redapp://home';</script></body></html>"""
+    <button type="button" id="logout">تسجيل الخروج</button>
+    <p id="error" role="alert" hidden>تعذر تسجيل الخروج. يرجى المحاولة مرة أخرى.</p>
+    <p>إذا لم يكن التطبيق مثبتًا، فاطلب نسخة الشركة من المكتب.</p>
+    <script>
+    document.getElementById('logout').onclick = function () {
+      var button = this, error = document.getElementById('error');
+      button.disabled = true; error.hidden = true;
+      fetch('/api/method/logout', {method: 'POST', credentials: 'same-origin',
+        headers: {'X-Frappe-CSRF-Token': __CSRF__}})
+        .then(function (r) { if (!r.ok) throw r; location.replace('/login'); })
+        .catch(function () { button.disabled = false; error.hidden = false; });
+    };
+    if (/Android/i.test(navigator.userAgent)) location.href='redapp://home';
+    </script></body></html>""".replace("__CSRF__", frappe.as_json(csrf_token))
     raise HTTPException(response=Response(html, status=403, content_type="text/html; charset=utf-8",
                                          headers={"Cache-Control": "private, no-store"}))
 
@@ -289,6 +308,17 @@ def assigned_rep(customer):
     return person
 
 
+def visit_type_options():
+    """Visit types as configured on Customer Visit.visit_type in ERPNext."""
+    field = frappe.get_meta("Customer Visit").get_field("visit_type")
+    return [o.strip() for o in (field.options or "").split("\n") if o.strip()] if field else []
+
+
+@frappe.whitelist()
+def visit_types():
+    return visit_type_options()
+
+
 @frappe.whitelist(methods=["POST"])
 def create(doctype, payload, key):
     if doctype not in CREATES or not re.fullmatch("[a-f0-9]{48}", str(key)):
@@ -309,7 +339,7 @@ def create(doctype, payload, key):
         person=assigned_rep(data["customer"])
         data["sales_team"]=[dict(sales_person=person,allocated_percentage=100)]
     if doctype=="Customer Visit":
-        if data.get("visit_type") not in {"زيارة","بيع","تحصيل","متابعة","تنشيط"}:
+        if data.get("visit_type") not in visit_type_options():
             frappe.throw("نوع الزيارة غير صحيح")
         data["territory"]=frappe.db.get_value("Customer",data["customer"],"territory")
         if field_user(user):
@@ -355,10 +385,8 @@ def last_visits():
 
 
 def customer_query(user=None):
-    from red_app.customer_visibility import customer_query as original
-    condition=original(user)
-    if condition or frappe.local.site!=SITE:
-        return condition
+    if frappe.local.site!=SITE:
+        return None
     allowed=_allowed_customers(user)
     if allowed is None:
         return None
@@ -368,9 +396,6 @@ def customer_query(user=None):
 
 
 def customer_permission(doc,user=None,ptype=None,**kwargs):
-    from red_app.customer_visibility import customer_has_permission
-    if not customer_has_permission(doc,user,ptype):
-        return False
     if frappe.local.site!=SITE or not doc or getattr(doc,"is_new",lambda:False)():
         return True
     allowed=_allowed_customers(user)

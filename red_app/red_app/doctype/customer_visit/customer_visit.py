@@ -8,8 +8,10 @@ from frappe.model.document import Document
 
 class CustomerVisit(Document):
 	def validate(self):
-		allowed = {"زيارة", "بيع", "تحصيل", "تنشيط", "متابعة"}
-		if self.visit_type not in allowed:
+		from red_app.field_operations import visit_type_options
+
+		unchanged = not self.is_new() and not self.has_value_changed("visit_type")
+		if not unchanged and self.visit_type not in visit_type_options():
 			frappe.throw(_("نوع الزيارة غير صحيح"))
 		if self.reference_name and not self.reference_doctype:
 			frappe.throw(_("حدد نوع المستند المرتبط"))

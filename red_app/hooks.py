@@ -16,7 +16,7 @@ fixtures = [
     ]]},
 
     # ─── Property Setters ─────────────────────────────────────────────────────
-    {"dt": "Property Setter", "or_filters": [[
+    {"dt": "Property Setter", "filters": [["property", "!=", "default_print_format"]], "or_filters": [[
         "doc_type", "in", [
             "Sales Invoice", "Sales Order", "Purchase Invoice", "Purchase Order",
             "Payment Entry", "Customer", "Supplier", "Item", "Employee",
@@ -33,21 +33,18 @@ fixtures = [
     "Client Script",
 
     # ─── Server Scripts ───────────────────────────────────────────────────────
-    "Server Script",
+    {"dt": "Server Script", "or_filters": [["module", "!=", "Alex"], ["module", "is", "not set"]]},
 
-    # ─── Workflows ────────────────────────────────────────────────────────────
-    "Workflow",
-    "Workflow Action Master",
-    "Workflow State",
+    # Workflows, printed documents and their scripts belong to alex_app.
 
     # ─── Roles ────────────────────────────────────────────────────────────────
     "Role",
 
     # ─── Print Formats ────────────────────────────────────────────────────────
-    "Print Format",
+    {"dt": "Print Format", "filters": [["standard", "=", "No"], ["name", "not like", "REDLINE%"]]},
 
     # ─── Letter Heads ─────────────────────────────────────────────────────────
-    "Letter Head",
+    {"dt": "Letter Head", "filters": [["name", "not in", ["REDLINE - الترويسة الرسمية", "الترويسة الرئيسية"]]]},
 
     # ─── Module Profiles ──────────────────────────────────────────────────────
     "Module Profile",
@@ -89,7 +86,6 @@ doc_events = {
     },
     "Sales Order": {
         "before_validate": [
-            "red_app.workflow_routing.route_document",
             "red_app.location_map.sync_location",
         ],
         "validate": "red_app.sales_team.ensure_sales_team",
@@ -98,7 +94,6 @@ doc_events = {
     },
     "Sales Invoice": {
         "before_validate": [
-            "red_app.workflow_routing.route_document",
             "red_app.location_map.sync_location",
         ],
         "validate": [
@@ -116,20 +111,9 @@ doc_events = {
         "on_cancel": "red_app.purchase_item_discounts.cancel_discount_registers",
     },
     "Customer": {
-        "before_validate": "red_app.workflow_routing.route_document",
-        "after_insert": [
-            "red_app.customer_workflow.after_insert",
-            "red_app.office_customer_access.share_customer_with_offices",
-        ],
-        "validate": "red_app.customer_workflow.sync_disabled",
         "on_update": "red_app.field_delivery.updated",
     },
-    "User": {
-        "after_insert": "red_app.office_customer_access.share_existing_customers_with_offices",
-        "on_update": "red_app.office_customer_access.share_existing_customers_with_offices",
-    },
     "Material Request": {
-        "before_validate": "red_app.workflow_routing.route_document",
         "on_update": "red_app.field_delivery.updated",
         "on_update_after_submit": "red_app.field_delivery.updated",
     },
@@ -156,9 +140,6 @@ override_whitelisted_methods = {
 }
 
 
-permission_query_conditions.setdefault('Customer', 'red_app.customer_visibility.customer_query')
-has_permission.setdefault('Customer', 'red_app.customer_visibility.customer_has_permission')
-
 # Field staff may only read their assigned vehicle and its logs.
 has_permission["Vehicle"] = "red_app.field_vehicle_access.vehicle_permission"
 has_permission["Vehicle Log"] = "red_app.field_vehicle_access.vehicle_permission"
@@ -170,11 +151,8 @@ permission_query_conditions["Customer"] = "red_app.field_operations.customer_que
 has_permission["Customer"] = "red_app.field_operations.customer_permission"
 
 
-extend_doctype_class = {
-    "Report": ["red_app.inventory_report_permissions.InventoryReportMixin"],
-}
-
-
-override_whitelisted_methods["frappe.desk.query_report.get_script"] = (
-    "red_app.inventory_report_permissions.get_script"
-)
+# Daily reminder to reps about invoices due in two days (red_app.due_reminders).
+# System time zone is Africa/Cairo: 09:00.
+scheduler_events = globals().get("scheduler_events") or {}
+scheduler_events.setdefault("cron", {}).setdefault("0 9 * * *", []).append(
+    "red_app.due_reminders.send_due_reminders")

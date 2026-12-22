@@ -1,0 +1,136 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 13:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "issingle": 1,
+ "field_order": [
+  "identity",
+  "company_name",
+  "tagline",
+  "tax_id",
+  "cb1",
+  "phone",
+  "email",
+  "website",
+  "images",
+  "logo",
+  "header_image",
+  "cb2",
+  "footer_image",
+  "colors",
+  "primary_color",
+  "cb3",
+  "light_color"
+ ],
+ "fields": [
+  {
+   "fieldname": "identity",
+   "label": "بيانات الشركة",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "company_name",
+   "label": "اسم الشركة",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "tagline",
+   "label": "النشاط",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "tax_id",
+   "label": "الرقم الضريبي",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "phone",
+   "label": "الهاتف",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "email",
+   "label": "البريد الإلكتروني",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "website",
+   "label": "الموقع الإلكتروني",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "images",
+   "label": "الصور",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "logo",
+   "label": "الشعار",
+   "fieldtype": "Attach Image",
+   "description": "يُترك فارغًا لاستخدام الشعار المرفوع في بيانات الشركة."
+  },
+  {
+   "fieldname": "header_image",
+   "label": "خلفية رأس الصفحة",
+   "fieldtype": "Attach Image"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "footer_image",
+   "label": "صورة أسفل الصفحة",
+   "fieldtype": "Attach Image"
+  },
+  {
+   "fieldname": "colors",
+   "label": "الألوان",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "primary_color",
+   "label": "اللون الأساسي",
+   "fieldtype": "Color"
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "light_color",
+   "label": "لون الخلفيات الفاتحة",
+   "fieldtype": "Color"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-22 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Red App",
+ "name": "Redline App Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "WF - General Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "description": "هوية الشركة في تطبيق REDLINE للهاتف. يحفظها التطبيق على الجهاز عند تسجيل الدخول، ويراجعها عند توفر الاتصال بالإنترنت."
+}
