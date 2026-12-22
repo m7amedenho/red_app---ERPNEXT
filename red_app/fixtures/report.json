@@ -5755,40 +5755,21 @@
   "docstatus": 0,
   "doctype": "Report",
   "doctype_to_sync": [],
-  "filters": [
-   {
-    "default": "2000-01-01",
-    "fieldname": "from_date",
-    "fieldtype": "Date",
-    "label": "من تاريخ",
-    "mandatory": 1,
-    "options": null,
-    "wildcard_filter": 0
-   },
-   {
-    "default": "Today",
-    "fieldname": "to_date",
-    "fieldtype": "Date",
-    "label": "إلى تاريخ",
-    "mandatory": 1,
-    "options": null,
-    "wildcard_filter": 0
-   }
-  ],
+  "filters": [],
   "is_standard": "No",
-  "javascript": null,
+  "javascript": "frappe.query_reports[\"تقرير مصروفات السيارات\"] = {\n\tfilters: [\n\t\t{\n\t\t\tfieldname: \"period\",\n\t\t\tlabel: \"الفترة\",\n\t\t\tfieldtype: \"Select\",\n\t\t\toptions: [\"السنة الحالية\", \"الشهر الحالي\", \"الشهر السابق\", \"آخر 3 شهور\", \"تاريخ محدد\"],\n\t\t\tdefault: \"السنة الحالية\",\n\t\t\ton_change(report) {\n\t\t\t\tconst today = frappe.datetime.get_today();\n\t\t\t\tconst month = (n) => frappe.datetime.add_months(today, n).slice(0, 8) + \"01\";\n\t\t\t\tconst range = {\n\t\t\t\t\t\"السنة الحالية\": [today.slice(0, 5) + \"01-01\", today],\n\t\t\t\t\t\"الشهر الحالي\": [month(0), today],\n\t\t\t\t\t\"الشهر السابق\": [month(-1), frappe.datetime.add_days(month(0), -1)],\n\t\t\t\t\t\"آخر 3 شهور\": [month(-2), today],\n\t\t\t\t}[report.get_filter_value(\"period\")];\n\t\t\t\tif (range) report.set_filter_value({ from_date: range[0], to_date: range[1] });\n\t\t\t\telse report.refresh();\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tfieldname: \"from_date\",\n\t\t\tlabel: \"من تاريخ\",\n\t\t\tfieldtype: \"Date\",\n\t\t\treqd: 1,\n\t\t\tdefault: frappe.datetime.get_today().slice(0, 5) + \"01-01\",\n\t\t},\n\t\t{\n\t\t\tfieldname: \"to_date\",\n\t\t\tlabel: \"إلى تاريخ\",\n\t\t\tfieldtype: \"Date\",\n\t\t\treqd: 1,\n\t\t\tdefault: frappe.datetime.get_today(),\n\t\t},\n\t\t{\n\t\t\tfieldname: \"view\",\n\t\t\tlabel: \"طريقة العرض\",\n\t\t\tfieldtype: \"Select\",\n\t\t\toptions: [\"تفصيلي\", \"إجمالي لكل سيارة\", \"إجمالي لكل موظف\", \"إجمالي لكل نوع\", \"إجمالي لكل شهر\"],\n\t\t\tdefault: \"تفصيلي\",\n\t\t},\n\t\t{\n\t\t\tfieldname: \"vehicle\",\n\t\t\tlabel: \"السيارة\",\n\t\t\tfieldtype: \"MultiSelectList\",\n\t\t\tget_data: (txt) => frappe.db.get_link_options(\"Vehicle\", txt),\n\t\t},\n\t\t{\n\t\t\tfieldname: \"employee\",\n\t\t\tlabel: \"الموظف\",\n\t\t\tfieldtype: \"MultiSelectList\",\n\t\t\tget_data: (txt) => frappe.db.get_link_options(\"Employee\", txt),\n\t\t},\n\t\t{\n\t\t\tfieldname: \"expense_type\",\n\t\t\tlabel: \"نوع المصروف\",\n\t\t\tfieldtype: \"MultiSelectList\",\n\t\t\tget_data: () =>\n\t\t\t\t[\"بنزين\", \"زيت\", \"صيانة\", \"أخرى\"].map((value) => ({ value, description: \"\" })),\n\t\t},\n\t],\n\tformatter(value, row, column, data, default_formatter) {\n\t\tif (data && (value === null || value === undefined || value === \"\")) return \"\";\n\t\tconst text = default_formatter(value, row, column, data);\n\t\treturn data && data.is_total ? `<b>${text}</b>` : text;\n\t},\n};\n",
   "json": null,
   "letter_head": "الترويسة الرئيسية",
-  "modified": "2026-09-14 16:54:53.144741",
+  "modified": "2026-12-22 16:00:19.671332",
   "module": "Red App",
   "name": "تقرير مصروفات السيارات",
   "prepared_report": 0,
-  "query": "SELECT\n    ec.posting_date as \"التاريخ:Date:110\",\n    ec.employee_name as \"الموظف:Data:150\",\n    ec.`المندوب` as \"المندوب:Link/Sales Person:150\",\n    ecd.expense_type as \"نوع المصروف:Link/Expense Claim Type:150\",\n    ecd.amount as \"المبلغ:Currency:110\",\n    ec.mode_of_payment as \"طريقة الدفع:Link/Mode of Payment:150\",\n    ec.bank_or_cash_account as \"الحساب:Link/Account:200\",\n    ec.vehicle_log as \"سجل السيارة:Link/Vehicle Log:150\",\n    ec.name as \"المستند:Link/Expense Claim:150\"\nFROM `tabExpense Claim Detail` ecd\nJOIN `tabExpense Claim` ec ON ec.name = ecd.parent\nWHERE ec.docstatus = 1\n  AND ecd.expense_type IN ('بنزين', 'زيت', 'صيانة', 'أخرى - مصروف سيارة')\n  AND (%(from_date)s IS NULL OR ec.posting_date >= %(from_date)s)\n  AND (%(to_date)s IS NULL OR ec.posting_date <= %(to_date)s)\nORDER BY ec.posting_date DESC",
+  "query": null,
   "ref_doctype": "Expense Claim",
   "reference_report": null,
   "report_name": "تقرير مصروفات السيارات",
-  "report_script": null,
-  "report_type": "Query Report",
+  "report_script": "data = frappe.call(\"red_app.vehicle_report.run\", filters=filters)",
+  "report_type": "Script Report",
   "roles": [
    {
     "role": "HR Manager"
