@@ -66,11 +66,25 @@ def on_notification_log_inserted(doc, method=None):
                    enqueue_after_commit=True, job_id="push-" + doc.name, deduplicate=True)
 
 
+WORKFLOW_DOCTYPES = {"Sales Order", "Sales Invoice", "Customer", "Material Request"}
+
+
+def push_title(subject, doctype=None):
+    """The app shows any title holding " • " silently, below the other alerts.
+
+    That suits the step by step updates of a document in approval. Everything
+    else must appear on the phone screen, so its title goes without the mark.
+    """
+    if doctype in WORKFLOW_DOCTYPES or subject.startswith(("عليك الدور", "مطلوب تعديل منك")):
+        return subject
+    return subject.replace(" • ", " - ")
+
+
 def deliver_log(notification_name):
     doc = frappe.get_doc("Notification Log", notification_name)
     title = strip_html(doc.subject or "إشعار جديد").strip()
     body = strip_html(doc.email_content or title).strip()
-    return _send(doc.for_user, title, body, doc.document_type, doc.document_name, doc.name)
+    return _send(doc.for_user, push_title(title, doc.document_type), body, doc.document_type, doc.document_name, doc.name)
 
 
 def _send(user, title, body, doctype=None, docname=None, event_id=None):
@@ -90,6 +104,7 @@ def _send(user, title, body, doctype=None, docname=None, event_id=None):
         data.update(doctype=str(doctype), name=str(docname))
     if event_id:
         data["event_id"] = event_id
+        data["notification_log"] = event_id  # Lets the app mark this very notice as read.
     for token in tokens:
         try:
             message = messaging.Message(
